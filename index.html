@@ -21,6 +21,9 @@
   />
 
   <!-- Tailwind CSS via CDN -->
+  <!-- Hero poster: first frame of the video, shown instantly while the video loads -->
+  <link rel="preload" href="poster.jpg" as="image" fetchpriority="high" />
+
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -127,6 +130,23 @@
       overflow: hidden;
       background-color: #231814;
       contain: layout paint;
+    }
+
+    /* Poster sits under the canvas; the canvas fades in once real video frames exist */
+    .hero-poster {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+    }
+    #scrubCanvas {
+      opacity: 0;
+      transition: opacity 0.5s ease;
+    }
+    #scrubCanvas.is-ready {
+      opacity: 1;
     }
 
     /* GPU-only Story Chapters (no heavy backdrop-blur during scroll) */
@@ -296,6 +316,16 @@
     <div id="heroStage" class="hero-stage">
 
       <!-- Main Full-Viewport 60 FPS Canvas (Renders ImageBitmap frames OR Procedural Coffee Fallback) -->
+      <img
+        id="heroPoster"
+        class="hero-poster"
+        src="poster.jpg"
+        alt=""
+        aria-hidden="true"
+        fetchpriority="high"
+        decoding="async"
+      />
+
       <canvas
         id="scrubCanvas"
         class="absolute inset-0 block h-full w-full"
@@ -997,6 +1027,9 @@
     let activeBakeId = 0; // Cancels previous bake if user loads a new video mid-bake
     let currentObjectUrl = null;
     let navPastHero = false;
+    let showProceduralFallback = false;
+    let bakedAspect = 0;      // screen shape the cached frames were cropped for
+    let rebakeTimer = null;
     let pillHideTimer = null;
 
     // Resize Canvas with capped DPR (max 1.5 for crispness + 60 FPS GPU fill rate)
@@ -1013,6 +1046,11 @@
       const sizeKey = `${heroStage.clientWidth}x${heroStage.clientHeight}@${dpr}`;
       if (sizeKey === lastCanvasSize) { updateScrollTarget(); return; }
       lastCanvasSize = sizeKey;
+      const newAspect = (heroStage.clientWidth || 1) / (heroStage.clientHeight || 1);
+      if (bakedAspect && Math.abs(newAspect - bakedAspect) / bakedAspect > 0.2) {
+        clearTimeout(rebakeTimer);
+        rebakeTimer = setTimeout(() => { bakedAspect = 0; tryAutoLoadDefaultVideos(); }, 600);
+      }
       // Measure the sticky stage itself so the canvas always matches what's on screen
       viewportW = heroStage.clientWidth || window.innerWidth;
       viewportH = heroStage.clientHeight || window.innerHeight;
@@ -1409,11 +1447,20 @@
       // Frame blending smooths between frames, so ~12 per second of video is plenty
       const maxFrames = light ? 72 : 120;
       const maxCaptureW = light ? 640 : 960;
+      const pixelBudget = light ? 420000 : 600000; // pixels per cached frame
       const totalFrames = Math.min(maxFrames, Math.max(36, Math.round(duration * 12)));
 
-      const scale = Math.min(1, maxCaptureW / vidW);
-      const capW = Math.max(2, Math.round(vidW * scale));
-      const capH = Math.max(2, Math.round(vidH * scale));
+      // Crop to the area that "object-fit: cover" will actually show on this screen
+      const cropAspect = (heroStage.clientWidth || window.innerWidth) / (heroStage.clientHeight || window.innerHeight);
+      let sw = vidW, sh = vidH;
+      if (vidW / vidH > cropAspect) sw = Math.round(vidH * cropAspect);
+      else sh = Math.round(vidW / cropAspect);
+      const sx = Math.round((vidW - sw) / 2);
+      const sy = Math.round((vidH - sh) / 2);
+
+      const scale = Math.min(1, maxCaptureW / sw, Math.sqrt(pixelBudget / (sw * sh)));
+      const capW = Math.max(2, Math.round(sw * scale));
+      const capH = Math.max(2, Math.round(sh * scale));
 
       const offscreen = document.createElement('canvas');
       offscreen.width = capW;
@@ -1423,30 +1470,27 @@
       const maxTime = Math.max(0.01, duration - 0.04);
       const pending = new Array(totalFrames).fill(null);
       let baked = 0;
-      let lastPillUpdate = 0;
 
       // Copy whatever frame the decoder is showing right now into slot i
       const captureInto = (i) => {
-        offCtx.drawImage(decoderVideo, 0, 0, capW, capH);
+        offCtx.drawImage(decoderVideo, sx, sy, sw, sh, 0, 0, capW, capH);
         // createImageBitmap snapshots the canvas synchronously, so the next
         // capture can safely reuse it while this one finishes.
         return createImageBitmap(offscreen).then((bmp) => {
           if (!isCurrent() || pending[i]) { bmp.close(); return; }
-          if (baked === 0) { disposeFrames(); frames = pending; }
+          if (baked === 0) {
+            disposeFrames();
+            frames = pending;
+            bakedAspect = cropAspect;
+          }
           pending[i] = bmp;
           baked++;
           lastDrawnFrameIndex = -1;
           renderCurrentVisual(smoothProgress, true);
-          const now = performance.now();
-          if (now - lastPillUpdate > 120) {
-            lastPillUpdate = now;
-            const pct = Math.round((baked / totalFrames) * 100);
-            showBakePill(`Loading video… ${pct}%`, pct, true);
-          }
+          if (!scrubCanvas.classList.contains('is-ready')) scrubCanvas.classList.add('is-ready');
         });
       };
 
-      showBakePill('Loading video…', 0, true);
 
       // ---------------------------------------------------------------
       // FAST PATH: play the video through (muted, sped up) and grab frames
@@ -1642,7 +1686,7 @@
           }
         }
       } else {
-        drawProceduralFallback(p);
+        if (showProceduralFallback) drawProceduralFallback(p);
       }
 
       // 2. Choreographed 4 Editorial Story Beats
@@ -1721,8 +1765,18 @@
     // Initialize Canvas, First Frame & Auto-Load Attempt
     resizeCanvas();
     updateScrollTarget();
-    renderCurrentVisual(0, true);
-    tryAutoLoadDefaultVideos();
+    tryAutoLoadDefaultVideos().then(() => {
+      if (frames.length > 0) return;
+      // No usable video: keep the poster if it loaded, otherwise show the drawn animation
+      const poster = document.getElementById('heroPoster');
+      if (!(poster.complete && poster.naturalWidth > 0)) {
+        showProceduralFallback = true;
+        scrubCanvas.classList.add('is-ready');
+        lastDrawnFrameIndex = -1;
+        renderCurrentVisual(smoothProgress, true);
+        wakeLoop();
+      }
+    });
   </script>
 </body>
 </html>
