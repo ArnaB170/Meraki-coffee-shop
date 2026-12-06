@@ -1,0 +1,1632 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MERAKI — Simple Moments. Perfect Brews.</title>
+  <meta name="description" content="Meraki is a minimalist specialty coffee house dedicated to unhurried mornings, freshly ground espresso, and warm pastries." />
+  <meta name="theme-color" content="#231814" />
+  <!-- Link previews (WhatsApp, Facebook, Messenger) -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="MERAKI — Simple Moments. Perfect Brews." />
+  <meta property="og:description" content="Specialty coffee, ceremonial matcha and fresh pastries. Open daily 7 AM – 7 PM." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%23231814%27/%3E%3Ctext x=%2732%27 y=%2744%27 font-family=%27Arial,sans-serif%27 font-weight=%27700%27 font-size=%2734%27 fill=%27%23F7F5F0%27 text-anchor=%27middle%27%3EM%3C/text%3E%3Ccircle cx=%2750%27 cy=%2716%27 r=%275%27 fill=%27%239C6B4E%27/%3E%3C/svg%3E" />
+
+  <!-- Google Fonts: Cormorant Garamond (Editorial Serif), Syne (Display Wordmark), Plus Jakarta Sans (Clean Body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600&family=Syne:wght@600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ivory: '#F7F5F0',
+            sand: '#EFECE6',
+            espresso: '#3D2B24',
+            'espresso-dark': '#231814',
+            caramel: '#9C6B4E',
+            'espresso-muted': '#6B554B',
+          },
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            display: ['"Syne"', 'system-ui', 'sans-serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    :root {
+      --bg-ivory: #F7F5F0;
+      --bg-sand: #EFECE6;
+      --ink-espresso: #3D2B24;
+      --ink-dark: #231814;
+      --accent-caramel: #9C6B4E;
+      --hairline: rgba(61, 43, 36, 0.13);
+    }
+
+    html, body {
+      background-color: var(--bg-ivory);
+      color: var(--ink-espresso);
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* IMPORTANT: `overflow-x: hidden` on BOTH html and body turns <body> into a
+       scroll container, which silently breaks `position: sticky` (the hero stage
+       scrolled away and only the brown runway showed). `clip` hides overflow
+       without creating a scroll container. */
+    html { overflow-x: hidden; }
+    @supports (overflow: clip) {
+      html, body { overflow-x: clip; }
+    }
+
+    .border-hairline {
+      border-color: var(--hairline);
+    }
+
+    /* Keep anchored sections clear of the fixed navbar */
+    section[id], footer[id] {
+      scroll-margin-top: 72px;
+    }
+
+    /* Full-screen menu popup */
+    .menu-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      visibility: hidden;
+      opacity: 0;
+      transition: opacity 0.3s ease, visibility 0s linear 0.3s;
+    }
+    .menu-modal.is-open {
+      visibility: visible;
+      opacity: 1;
+      transition: opacity 0.3s ease;
+    }
+    .menu-modal .menu-sheet {
+      transform: translate3d(0, 18px, 0) scale(0.98);
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .menu-modal.is-open .menu-sheet {
+      transform: none;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .menu-modal, .menu-modal .menu-sheet { transition: none !important; }
+    }
+
+    /* =========================================================
+       450vh SCROLL-SCRUB RUNWAY & STICKY VIEWPORT
+    ========================================================== */
+    .hero-runway {
+      position: relative;
+      height: 450vh;
+      width: 100%;
+      background-color: #231814;
+    }
+
+    .hero-stage {
+      position: sticky;
+      top: 0;
+      width: 100%;
+      height: 100vh;
+      height: 100svh;
+      overflow: hidden;
+      background-color: #231814;
+      contain: layout paint;
+    }
+
+    /* GPU-only Story Chapters (no heavy backdrop-blur during scroll) */
+    .story-chapter {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      transform: translate3d(0, 24px, 0);
+      will-change: opacity, transform;
+    }
+
+    /* Right-edge progress fill using GPU scaleY */
+    #railFill {
+      transform-origin: top center;
+      transform: scaleY(0);
+      will-change: transform;
+    }
+
+    /* Gentle Scroll Cue Animation */
+    @keyframes gentleFloat {
+      0%, 100% { transform: translate3d(0, 0, 0); opacity: 0.78; }
+      50% { transform: translate3d(0, 6px, 0); opacity: 1; }
+    }
+    .scroll-cue {
+      animation: gentleFloat 2.4s ease-in-out infinite;
+    }
+
+    /* Calm Editorial Marquee */
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      animation: marqueeScroll 36s linear infinite;
+    }
+    .marquee-track:hover {
+      animation-play-state: paused;
+    }
+    @keyframes marqueeScroll {
+      0% { transform: translate3d(0, 0, 0); }
+      100% { transform: translate3d(-50%, 0, 0); }
+    }
+
+    /* Scroll-Reveal for Sections Below Hero */
+    .reveal-section {
+      opacity: 0;
+      transform: translate3d(0, 24px, 0);
+      transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal-section.is-visible {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+
+    /* Editorial Link Underline */
+    .editorial-link {
+      position: relative;
+    }
+    .editorial-link::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      bottom: -3px;
+      width: 100%;
+      height: 1px;
+      background-color: currentColor;
+      transform: scaleX(0);
+      transform-origin: right;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .editorial-link:hover::after {
+      transform: scaleX(1);
+      transform-origin: left;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .scroll-cue, .marquee-track { animation: none !important; }
+      .reveal-section { opacity: 1 !important; transform: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body class="selection:bg-espresso selection:text-ivory">
+
+  <!-- =========================================================
+       1. STICKY TOP NAVIGATION BAR
+       Transparent/Ivory over dark Hero -> Frosted Cream below Hero
+  ========================================================== -->
+  <header
+    id="mainNavbar"
+    class="fixed top-0 right-0 left-0 z-50 border-b border-transparent bg-transparent transition-colors duration-300"
+  >
+    <div class="mx-auto flex max-w-6xl items-center justify-between px-5 py-4 md:px-8">
+      <!-- Brand Wordmark -->
+      <a href="#top" class="group flex items-center gap-2 focus:outline-none">
+        <span id="navBrand" class="font-display text-lg font-bold tracking-[0.22em] text-ivory uppercase transition-colors duration-300">
+          MERAKI
+        </span>
+        <span class="h-1.5 w-1.5 rounded-full bg-caramel transition-transform duration-300 group-hover:scale-125"></span>
+      </a>
+
+      <!-- Desktop Navigation -->
+      <nav id="navLinks" class="hidden items-center gap-9 text-[13px] font-medium tracking-wide text-ivory/85 transition-colors duration-300 md:flex" aria-label="Primary">
+        <a href="#story" class="editorial-link hover:text-caramel">Story</a>
+        <a href="#signatures" class="editorial-link hover:text-caramel">Signatures</a>
+        <a href="#menu" class="editorial-link hover:text-caramel">Menu</a>
+        <a href="#visit" class="editorial-link hover:text-caramel">Visit</a>
+      </nav>
+
+      <!-- Right CTA & Mobile Trigger -->
+      <div class="flex items-center gap-3">
+        <a
+          id="navCta"
+          href="#menu"
+          class="hidden items-center gap-2 rounded-full border border-ivory/35 bg-ivory/15 px-5 py-2.5 text-xs font-medium tracking-wider text-ivory uppercase transition-all duration-300 hover:border-caramel hover:bg-caramel hover:text-ivory sm:inline-flex"
+        >
+          <span>Full Menu</span>
+          <span aria-hidden="true">→</span>
+        </a>
+
+        <!-- Mobile Hamburger Button -->
+        <button
+          id="mobileMenuBtn"
+          type="button"
+          aria-label="Toggle menu"
+          aria-expanded="false"
+          class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-ivory/30 bg-espresso-dark/40 text-ivory transition md:hidden"
+        >
+          <svg id="menuIconOpen" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <line x1="4" y1="8" x2="20" y2="8" />
+            <line x1="4" y1="16" x2="20" y2="16" />
+          </svg>
+          <svg id="menuIconClose" class="hidden h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <line x1="6" y1="6" x2="18" y2="18" />
+            <line x1="18" y1="6" x2="6" y2="18" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobileDrawer" class="hidden border-t border-hairline bg-ivory/95 px-6 py-6 backdrop-blur-md md:hidden">
+      <nav class="flex flex-col space-y-4 text-base font-medium text-espresso">
+        <a href="#story" class="mobile-nav-link py-1 text-espresso-muted hover:text-espresso">Story</a>
+        <a href="#signatures" class="mobile-nav-link py-1 text-espresso-muted hover:text-espresso">Signatures</a>
+        <a href="#menu" class="mobile-nav-link py-1 text-espresso-muted hover:text-espresso">Menu</a>
+        <a href="#visit" class="mobile-nav-link py-1 text-espresso-muted hover:text-espresso">Visit</a>
+        <div class="pt-3">
+          <a
+            href="#menu"
+            class="mobile-nav-link flex w-full items-center justify-center gap-2 rounded-full bg-espresso px-6 py-3.5 text-xs font-medium tracking-wider text-ivory uppercase transition hover:bg-caramel"
+          >
+            <span>Full Menu</span>
+            <span aria-hidden="true">→</span>
+          </a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       2. 450vh APPLE-STYLE CANVAS SCROLL-SCRUB HERO
+  ========================================================== -->
+  <section id="top" class="hero-runway" aria-label="Interactive Scroll-Scrubbed Coffee Video">
+    <div id="heroStage" class="hero-stage">
+
+      <!-- Main Full-Viewport 60 FPS Canvas (Renders ImageBitmap frames OR Procedural Coffee Fallback) -->
+      <canvas
+        id="scrubCanvas"
+        class="absolute inset-0 block h-full w-full"
+        aria-hidden="true"
+      ></canvas>
+
+      <!-- Hidden Video Decoder (ONLY used during background frame baking, NEVER scrubbed on scroll) -->
+      <video
+        id="decoderVideo"
+        playsinline
+        muted
+        preload="auto"
+        class="pointer-events-none fixed -top-[9999px] -left-[9999px] h-1 w-1 opacity-0"
+      ></video>
+
+      <!-- Subtle Editorial Vignette for Crisp White Text Readability -->
+      <div
+        class="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#231814]/55 via-[#231814]/15 to-[#231814]/65"
+        aria-hidden="true"
+      ></div>
+      <div
+        class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_38%,rgba(35,24,20,0.48)_100%)]"
+        aria-hidden="true"
+      ></div>
+
+      <!-- Choreographed Editorial Story Beats (GPU-only translate3d + opacity) -->
+      <div class="relative z-10 mx-auto h-full max-w-6xl px-6 md:px-10">
+
+        <!-- Beat 0 (0.00–0.22): Centered Hero Title -->
+        <div
+          id="beat0"
+          class="story-chapter flex flex-col items-center justify-end pb-20 text-center sm:pb-24"
+        >
+          <p class="text-[11px] font-medium tracking-[0.32em] text-ivory/80 uppercase">
+            Specialty Coffee House
+          </p>
+          <h1 class="mt-3 font-display text-6xl font-bold tracking-[0.16em] text-ivory uppercase sm:text-8xl md:text-[6.5rem]">
+            MERAKI
+          </h1>
+          <p class="mt-3 font-serif text-2xl italic tracking-wide text-ivory/90 sm:text-3xl">
+            Simple Moments. Perfect Brews.
+          </p>
+          <div class="scroll-cue mt-10 flex flex-col items-center gap-2 text-[11px] font-medium tracking-[0.26em] text-ivory/80 uppercase">
+            <span>Scroll to brew</span>
+            <span aria-hidden="true">↓</span>
+          </div>
+        </div>
+
+        <!-- Beat 1 (0.26–0.48): 01 / THE GRIND -->
+        <div
+          id="beat1"
+          class="story-chapter flex flex-col items-start justify-center px-4 sm:px-8"
+        >
+          <div class="max-w-md">
+            <p class="text-[11px] font-semibold tracking-[0.26em] text-[#D8A482] uppercase">
+              01 / The Grind
+            </p>
+            <h2 class="mt-3 font-serif text-4xl leading-tight font-normal text-ivory sm:text-5xl md:text-6xl">
+              Freshly roasted single-origin beans cracked to precision.
+            </h2>
+          </div>
+        </div>
+
+        <!-- Beat 2 (0.52–0.74): 02 / THE EXTRACTION -->
+        <div
+          id="beat2"
+          class="story-chapter flex flex-col items-end justify-center px-4 text-right sm:px-8"
+        >
+          <div class="max-w-md">
+            <p class="text-[11px] font-semibold tracking-[0.26em] text-[#D8A482] uppercase">
+              02 / The Extraction
+            </p>
+            <h2 class="mt-3 font-serif text-4xl leading-tight font-normal text-ivory sm:text-5xl md:text-6xl">
+              Nine bars of pressure, slow-drawn golden crema.
+            </h2>
+          </div>
+        </div>
+
+        <!-- Beat 3 (0.78–0.98): 03 / THE MOMENT -->
+        <div
+          id="beat3"
+          class="story-chapter flex flex-col items-center justify-end pb-24 text-center sm:pb-28"
+        >
+          <div class="max-w-xl px-4">
+            <p class="text-[11px] font-semibold tracking-[0.26em] text-[#D8A482] uppercase">
+              03 / The Moment
+            </p>
+            <h2 class="mt-3 font-serif text-4xl leading-tight font-normal text-ivory sm:text-5xl md:text-6xl">
+              Poured warm in calm silence, meant to be lingered over.
+            </h2>
+          </div>
+        </div>
+      </div>
+
+      <!-- Minimal Right-Edge Vertical Progress Rail -->
+      <aside
+        aria-label="Scroll brew progress"
+        class="pointer-events-none absolute top-1/2 right-4 z-20 flex -translate-y-1/2 flex-col items-center gap-4 sm:right-7"
+      >
+        <div class="flex flex-col items-center gap-3 text-[10px] font-medium tracking-[0.18em]">
+          <span id="railMark1" class="text-ivory/40 transition-colors duration-200">01</span>
+          <span id="railMark2" class="text-ivory/40 transition-colors duration-200">02</span>
+          <span id="railMark3" class="text-ivory/40 transition-colors duration-200">03</span>
+        </div>
+
+        <div class="relative h-24 w-[2px] overflow-hidden rounded-full bg-ivory/25">
+          <div id="railFill" class="absolute inset-0 w-full rounded-full bg-[#D8A482]"></div>
+        </div>
+
+        <div id="railTimecode" class="font-mono text-[10px] tracking-wider text-ivory/85">
+          00:00 / 00:10
+        </div>
+      </aside>
+
+      <!-- Bottom-Center Frosted Baking Progress Pill -->
+      <div
+        id="bakeStatusPill"
+        role="status"
+        aria-live="polite"
+        class="pointer-events-none absolute bottom-6 left-1/2 z-30 w-[90vw] max-w-xs -translate-x-1/2 opacity-0 transition-opacity duration-300 sm:bottom-7"
+      >
+        <div class="rounded-full border border-ivory/20 bg-[#231814]/80 px-4 py-2.5 text-ivory shadow-xl backdrop-blur-md">
+          <div class="flex items-center justify-between gap-3 text-[11px] font-medium tracking-wide">
+            <span id="bakeStatusText" class="truncate">Loading video… 0%</span>
+          </div>
+          <div id="bakeBarTrack" class="mt-1.5 h-1 w-full overflow-hidden rounded-full bg-ivory/15">
+            <div id="bakeBarFill" class="h-full w-0 rounded-full bg-[#D8A482] transition-all duration-100"></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- =========================================================
+       3. REST OF PAGE 1 (REVEALED SEAMLESSLY BELOW THE 450vh RUNWAY)
+  ========================================================== -->
+  <main class="relative z-10 bg-ivory">
+
+    <!-- Calm Hairline Marquee Strip -->
+    <div class="overflow-hidden border-y border-hairline bg-sand/70 py-4" aria-hidden="true">
+      <div class="marquee-track flex items-center gap-10 text-[11px] font-medium tracking-[0.26em] text-espresso-muted uppercase">
+        <span>Single Origin</span>
+        <span class="text-caramel">•</span>
+        <span>Small Batch</span>
+        <span class="text-caramel">•</span>
+        <span>Handcrafted Daily</span>
+        <span class="text-caramel">•</span>
+        <span>Simple Moments. Perfect Brews.</span>
+        <span class="text-caramel">•</span>
+        <!-- Duplicated for seamless loop -->
+        <span>Single Origin</span>
+        <span class="text-caramel">•</span>
+        <span>Small Batch</span>
+        <span class="text-caramel">•</span>
+        <span>Handcrafted Daily</span>
+        <span class="text-caramel">•</span>
+        <span>Simple Moments. Perfect Brews.</span>
+        <span class="text-caramel">•</span>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         4. "THE MEANING OF MERAKI" EDITORIAL STORY SECTION
+    ========================================================== -->
+    <section id="story" class="reveal-section mx-auto max-w-6xl px-5 py-24 md:px-8 md:py-32">
+      <div class="grid gap-12 lg:grid-cols-12 lg:gap-16">
+        <!-- Left Phonetic Callout -->
+        <div class="lg:col-span-5">
+          <p class="text-[11px] font-semibold tracking-[0.24em] text-caramel uppercase">Our Philosophy</p>
+          <h2 class="mt-4 font-serif text-5xl font-normal tracking-tight text-espresso sm:text-6xl">
+            The Meaning of Meraki
+          </h2>
+          <p class="mt-4 font-serif text-xl leading-relaxed italic text-espresso-muted">
+            me·ra·ki (n.) — to do something with soul, creativity, and love; to leave a piece of yourself in every pour.
+          </p>
+        </div>
+
+        <!-- Right Editorial Story & 3 Hairline Metrics -->
+        <div class="flex flex-col justify-between lg:col-span-7">
+          <div class="space-y-5 text-[15px] leading-relaxed font-light text-espresso-muted sm:text-base">
+            <p>
+              At Meraki, coffee is never rushed. Every morning starts with calibrated burrs, clean filtered water, and small-batch beans dialed in for natural sweetness, clarity, and warmth.
+            </p>
+            <p>
+              Whether you are stopping in for a quick morning espresso or settling into a sunlit corner with a flaky croissant, our bar is built for unhurried rituals and quiet connection.
+            </p>
+          </div>
+
+          <!-- 3 Clean Hairline Metrics -->
+          <div class="mt-12 grid grid-cols-3 gap-4 border-t border-hairline pt-8 sm:gap-8">
+            <div>
+              <div class="font-serif text-3xl font-normal text-espresso sm:text-4xl">18h</div>
+              <div class="mt-1.5 text-xs font-light tracking-wide text-espresso-muted">Cold Steep</div>
+            </div>
+            <div class="border-l border-hairline pl-4 sm:pl-7">
+              <div class="font-serif text-3xl font-normal text-espresso sm:text-4xl">9 Bar</div>
+              <div class="mt-1.5 text-xs font-light tracking-wide text-espresso-muted">Precision</div>
+            </div>
+            <div class="border-l border-hairline pl-4 sm:pl-7">
+              <div class="font-serif text-3xl font-normal text-espresso sm:text-4xl">7AM–7PM</div>
+              <div class="mt-1.5 text-xs font-light tracking-wide text-espresso-muted">Open Daily</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         5. "CURATED SIGNATURES" GRID (6 MERAKI MENU ITEMS)
+    ========================================================== -->
+    <section id="signatures" class="reveal-section border-y border-hairline bg-sand/60 py-24 md:py-32">
+      <div class="mx-auto max-w-6xl px-5 md:px-8">
+        <div class="mb-14 flex flex-col justify-between gap-4 md:flex-row md:items-end">
+          <div>
+            <p class="text-[11px] font-semibold tracking-[0.24em] text-caramel uppercase">Curated Signatures</p>
+            <h2 class="mt-3 font-serif text-4xl font-normal tracking-tight text-espresso sm:text-5xl">
+              Poured & Baked Daily
+            </h2>
+          </div>
+          <p class="max-w-sm text-sm font-light text-espresso-muted">
+            Six house favorites from the Meraki bar before you explore our complete menu.
+          </p>
+        </div>
+
+        <!-- 6 Editorial Signature Cards -->
+        <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <!-- 1. Espresso -->
+          <article class="group rounded-2xl border border-hairline bg-ivory p-7 transition-all duration-300 hover:-translate-y-1 hover:border-espresso/30 hover:shadow-lg hover:shadow-espresso/5">
+            <div class="flex items-center justify-between text-[11px] font-semibold tracking-[0.18em] text-caramel uppercase">
+              <span>Coffee</span>
+              <span class="text-espresso-muted/50">01</span>
+            </div>
+            <h3 class="mt-3 font-serif text-3xl font-normal text-espresso transition-colors group-hover:text-caramel">
+              Espresso
+            </h3>
+            <p class="mt-2 text-sm leading-relaxed font-light text-espresso-muted">
+              Rich, syrupy single-origin shot crowned with velvety tiger-striped crema.
+            </p>
+          </article>
+
+          <!-- 2. Iced Latte -->
+          <article class="group rounded-2xl border border-hairline bg-ivory p-7 transition-all duration-300 hover:-translate-y-1 hover:border-espresso/30 hover:shadow-lg hover:shadow-espresso/5">
+            <div class="flex items-center justify-between text-[11px] font-semibold tracking-[0.18em] text-caramel uppercase">
+              <span>Coffee</span>
+              <span class="text-espresso-muted/50">02</span>
+            </div>
+            <h3 class="mt-3 font-serif text-3xl font-normal text-espresso transition-colors group-hover:text-caramel">
+              Iced Latte
+            </h3>
+            <p class="mt-2 text-sm leading-relaxed font-light text-espresso-muted">
+              Chilled silky milk layered beneath freshly pulled espresso over crystal ice.
+            </p>
+          </article>
+
+          <!-- 3. Cold Brew -->
+          <article class="group rounded-2xl border border-hairline bg-ivory p-7 transition-all duration-300 hover:-translate-y-1 hover:border-espresso/30 hover:shadow-lg hover:shadow-espresso/5">
+            <div class="flex items-center justify-between text-[11px] font-semibold tracking-[0.18em] text-caramel uppercase">
+              <span>Coffee</span>
+              <span class="text-espresso-muted/50">03</span>
+            </div>
+            <h3 class="mt-3 font-serif text-3xl font-normal text-espresso transition-colors group-hover:text-caramel">
+              Cold Brew
+            </h3>
+            <p class="mt-2 text-sm leading-relaxed font-light text-espresso-muted">
+              Slow-steeped for 18 hours for a remarkably smooth, low-acid dark cocoa finish.
+            </p>
+          </article>
+
+          <!-- 4. Matcha Latte -->
+          <article class="group rounded-2xl border border-hairline bg-ivory p-7 transition-all duration-300 hover:-translate-y-1 hover:border-espresso/30 hover:shadow-lg hover:shadow-espresso/5">
+            <div class="flex items-center justify-between text-[11px] font-semibold tracking-[0.18em] text-caramel uppercase">
+              <span>Non Coffee</span>
+              <span class="text-espresso-muted/50">04</span>
+            </div>
+            <h3 class="mt-3 font-serif text-3xl font-normal text-espresso transition-colors group-hover:text-caramel">
+              Matcha Latte
+            </h3>
+            <p class="mt-2 text-sm leading-relaxed font-light text-espresso-muted">
+              Ceremonial-grade matcha hand-whisked until airy and poured with creamy milk.
+            </p>
+          </article>
+
+          <!-- 5. Butter Croissant -->
+          <article class="group rounded-2xl border border-hairline bg-ivory p-7 transition-all duration-300 hover:-translate-y-1 hover:border-espresso/30 hover:shadow-lg hover:shadow-espresso/5">
+            <div class="flex items-center justify-between text-[11px] font-semibold tracking-[0.18em] text-caramel uppercase">
+              <span>Pastries</span>
+              <span class="text-espresso-muted/50">05</span>
+            </div>
+            <h3 class="mt-3 font-serif text-3xl font-normal text-espresso transition-colors group-hover:text-caramel">
+              Butter Croissant
+            </h3>
+            <p class="mt-2 text-sm leading-relaxed font-light text-espresso-muted">
+              Crisp, golden laminated layers crafted with cultured butter and baked at dawn.
+            </p>
+          </article>
+
+          <!-- 6. Almond Croissant -->
+          <article class="group rounded-2xl border border-hairline bg-ivory p-7 transition-all duration-300 hover:-translate-y-1 hover:border-espresso/30 hover:shadow-lg hover:shadow-espresso/5">
+            <div class="flex items-center justify-between text-[11px] font-semibold tracking-[0.18em] text-caramel uppercase">
+              <span>Pastries</span>
+              <span class="text-espresso-muted/50">06</span>
+            </div>
+            <h3 class="mt-3 font-serif text-3xl font-normal text-espresso transition-colors group-hover:text-caramel">
+              Almond Croissant
+            </h3>
+            <p class="mt-2 text-sm leading-relaxed font-light text-espresso-muted">
+              Twice-baked croissant filled with sweet almond frangipane and toasted flakes.
+            </p>
+          </article>
+        </div>
+
+        <!-- CTA: jump to the full menu section -->
+        <div class="mt-12 flex justify-center">
+          <a
+            href="#menu"
+            class="group inline-flex items-center gap-3 rounded-full bg-espresso px-9 py-4 text-xs font-medium tracking-[0.18em] text-ivory uppercase transition-all duration-300 hover:bg-caramel"
+          >
+            <span>View Complete Menu</span>
+            <span class="transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true">→</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         6. "ATMOSPHERE & RITUAL" 3-COLUMN MINIMALIST CARD STRIP
+    ========================================================== -->
+    <section class="reveal-section mx-auto max-w-6xl px-5 py-24 md:px-8 md:py-28">
+      <div class="mb-12">
+        <p class="text-[11px] font-semibold tracking-[0.24em] text-caramel uppercase">Atmosphere & Ritual</p>
+        <h2 class="mt-3 font-serif text-4xl font-normal tracking-tight text-espresso sm:text-5xl">
+          Designed for Unhurried Hours
+        </h2>
+      </div>
+
+      <div class="grid gap-6 md:grid-cols-3">
+        <div class="rounded-2xl border border-hairline bg-sand/45 p-7">
+          <p class="text-[11px] font-semibold tracking-[0.22em] text-caramel uppercase">01 — Quiet Mornings</p>
+          <h3 class="mt-3 font-serif text-2xl font-normal text-espresso">Soft Light & First Pours</h3>
+          <p class="mt-2.5 text-sm leading-relaxed font-light text-espresso-muted">
+            Doors open at 7:00 AM with warm pastries straight from the oven and calm acoustic playlists to ease into your day.
+          </p>
+        </div>
+
+        <div class="rounded-2xl border border-hairline bg-sand/45 p-7">
+          <p class="text-[11px] font-semibold tracking-[0.22em] text-caramel uppercase">02 — Slow Craft</p>
+          <h3 class="mt-3 font-serif text-2xl font-normal text-espresso">Weighed, Timed & Balanced</h3>
+          <p class="mt-2.5 text-sm leading-relaxed font-light text-espresso-muted">
+            Every espresso and hand-whisked matcha is prepared to order—honoring the growers, roasters, and the cup in your hands.
+          </p>
+        </div>
+
+        <div class="rounded-2xl border border-hairline bg-sand/45 p-7">
+          <p class="text-[11px] font-semibold tracking-[0.22em] text-caramel uppercase">03 — Warm Corners</p>
+          <h3 class="mt-3 font-serif text-2xl font-normal text-espresso">Space to Linger</h3>
+          <p class="mt-2.5 text-sm leading-relaxed font-light text-espresso-muted">
+            Matte stoneware, natural wood grain, and comfortable seating crafted for deep work, reading, or unhurried conversation.
+          </p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =========================================================
+       7. DARK MATTE ESPRESSO FOOTER (#231814)
+  ========================================================== -->
+  <footer id="visit" class="bg-espresso-dark text-ivory">
+    <div class="mx-auto max-w-6xl px-5 py-20 md:px-8 md:py-24">
+      <div class="grid gap-12 border-b border-ivory/15 pb-16 md:grid-cols-3">
+
+        <!-- Column 1: Brand -->
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-display text-lg font-bold tracking-[0.22em] uppercase">MERAKI</span>
+            <span class="h-1.5 w-1.5 rounded-full bg-caramel"></span>
+          </div>
+          <p class="mt-4 font-serif text-2xl italic text-ivory/90">
+            Simple Moments. Perfect Brews.
+          </p>
+          <p class="mt-3 max-w-xs text-xs leading-relaxed font-light text-ivory/60">
+            Specialty coffee, ceremonial matcha, and freshly baked pastries served daily in a calm neighborhood setting.
+          </p>
+        </div>
+
+        <!-- Column 2: Daily Hours -->
+        <div>
+          <h3 class="text-[11px] font-semibold tracking-[0.22em] text-[#D8A482] uppercase">Daily Hours</h3>
+          <p class="mt-4 text-sm font-medium text-ivory">Open Daily</p>
+          <p class="mt-1 text-sm font-light text-ivory/80">7:00 AM – 7:00 PM</p>
+          <p class="mt-4 text-xs font-light text-ivory/50">
+            Walk-ins welcome all day. Quiet seating & Wi-Fi available.
+          </p>
+        </div>
+
+        <!-- Column 3: Location & Contact (filled in from SITE_CONFIG in the script) -->
+        <div>
+          <h3 class="text-[11px] font-semibold tracking-[0.22em] text-[#D8A482] uppercase">Visit & Order</h3>
+          <p id="siteAddress" class="mt-4 hidden text-sm font-light text-ivory/85"></p>
+          <p id="sitePhone" class="mt-2 hidden text-sm font-light text-ivory/85"></p>
+          <div class="mt-5 flex flex-wrap items-center gap-5 text-xs font-medium tracking-wider text-[#D8A482] uppercase">
+            <a id="linkMaps" href="#" target="_blank" rel="noopener" class="editorial-link hidden">Google Maps</a>
+            <a id="linkWhatsapp" href="#" target="_blank" rel="noopener" class="editorial-link hidden">WhatsApp</a>
+            <a id="linkInstagram" href="#" target="_blank" rel="noopener" class="editorial-link hidden">Instagram</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Copyright Line -->
+      <div class="mt-8 flex flex-col items-center justify-between gap-4 text-xs font-light text-ivory/50 sm:flex-row">
+        <p>© <span id="currentYear"></span> MERAKI Coffee. All rights reserved.</p>
+        <p>Crafted with soul in every pour.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =========================================================
+       MENU POPUP — opens when any "Menu" link/button is tapped.
+       Shows menu.jpg (keep it in the same folder as this page).
+  ========================================================== -->
+  <div id="menuModal" class="menu-modal" role="dialog" aria-modal="true" aria-label="Meraki menu" aria-hidden="true">
+    <!-- Backdrop -->
+    <div class="absolute inset-0 bg-[#231814]/85 backdrop-blur-sm"></div>
+
+    <!-- Scrollable area (tall menu scrolls on phones) -->
+    <div id="menuScroll" class="relative h-full overflow-y-auto overscroll-contain">
+      <div class="mx-auto flex min-h-full max-w-2xl items-start justify-center px-4 pt-20 pb-10 sm:items-center sm:py-16">
+        <figure class="menu-sheet w-full">
+          <img
+            id="menuImage"
+            src="menu.jpg"
+            alt="Meraki menu. Coffee: Espresso $2.50, Americano $3.00, Iced Latte $5.00, Iced Mocha $5.50, Cold Brew $4.50. Non Coffee: Hot Chocolate $3.75, Matcha Latte $5.00, Thai Tea $4.50, Chai Latte $4.50, Herbal Tea $2.50. Pastries: Butter Croissant $3.25, Almond Croissant $4.00, Almond Danish $4.25, Cinnamon Roll $4.25. Add-ons: Extra Shot $1.00, Oat/Soy Milk $0.70, Flavored Syrups $0.50. Open daily 7 AM to 7 PM."
+            width="1400"
+            height="1983"
+            loading="lazy"
+            decoding="async"
+            class="block h-auto w-full rounded-2xl shadow-2xl"
+          />
+          <p id="menuImageError" class="hidden rounded-2xl bg-ivory p-8 text-center text-sm text-espresso-muted">
+            Menu image not found — place <strong>menu.jpg</strong> in the same folder as this page.
+          </p>
+        </figure>
+      </div>
+    </div>
+
+    <!-- Close button -->
+    <button
+      id="menuCloseBtn"
+      type="button"
+      aria-label="Close menu"
+      class="absolute top-4 right-4 inline-flex h-11 w-11 items-center justify-center rounded-full border border-ivory/30 bg-[#231814]/80 text-ivory backdrop-blur-md transition hover:border-[#D8A482] hover:text-[#D8A482] sm:top-6 sm:right-6"
+    >
+      <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+        <line x1="6" y1="6" x2="18" y2="18" />
+        <line x1="18" y1="6" x2="6" y2="18" />
+      </svg>
+    </button>
+  </div>
+
+  <!-- =========================================================
+       MINIMALIST TOAST NOTIFICATION
+  ========================================================== -->
+  <div
+    id="previewToast"
+    role="status"
+    aria-live="polite"
+    class="pointer-events-none fixed right-5 bottom-5 left-5 z-50 mx-auto max-w-md translate-y-6 opacity-0 transition-all duration-300 sm:left-auto"
+  >
+    <div class="pointer-events-auto flex items-center justify-between gap-4 rounded-2xl border border-ivory/15 bg-espresso-dark px-5 py-4 text-ivory shadow-2xl">
+      <div class="flex items-center gap-3">
+        <span class="h-2 w-2 shrink-0 rounded-full bg-[#D8A482]"></span>
+        <p id="toastMessage" class="text-xs font-medium tracking-wide">
+        </p>
+      </div>
+      <button
+        type="button"
+        onclick="closeToast()"
+        aria-label="Dismiss notification"
+        class="text-xs text-ivory/60 transition hover:text-ivory"
+      >
+        ✕
+      </button>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       APPLE-STYLE CLIENT-SIDE CANVAS FRAME-BAKER & 60 FPS SCRUB ENGINE
+  ========================================================== -->
+  <script>
+    // =========================================================
+    // ✏️ SITE SETTINGS — fill these in, then re-upload index.html.
+    //    Anything left empty ("") is simply hidden on the site.
+    // =========================================================
+    const SITE_CONFIG = {
+      address: '',        // e.g. 'House 12, Road 5, Dhanmondi, Dhaka'
+      whatsapp: '',       // full number with country code, e.g. '+8801712345678'
+      instagram: '',      // e.g. 'https://instagram.com/meraki.coffee'
+      googleMaps: '',     // Google Maps → your place → Share → Copy link
+    };
+
+    // 1. Footer: year + contact details from SITE_CONFIG
+    document.getElementById('currentYear').textContent = new Date().getFullYear();
+
+    (function applySiteConfig(cfg) {
+      const show = (el) => el.classList.remove('hidden');
+      if (cfg.address) {
+        const el = document.getElementById('siteAddress');
+        el.textContent = cfg.address;
+        show(el);
+      }
+      const waDigits = (cfg.whatsapp || '').replace(/[^\d]/g, '');
+      if (waDigits) {
+        const phone = document.getElementById('sitePhone');
+        phone.textContent = `WhatsApp: ${cfg.whatsapp}`;
+        show(phone);
+        const wa = document.getElementById('linkWhatsapp');
+        wa.href = `https://wa.me/${waDigits}`;
+        show(wa);
+      }
+      if (cfg.instagram) {
+        const ig = document.getElementById('linkInstagram');
+        ig.href = cfg.instagram;
+        show(ig);
+      }
+      if (cfg.googleMaps) {
+        const maps = document.getElementById('linkMaps');
+        maps.href = cfg.googleMaps;
+        show(maps);
+      }
+    })(SITE_CONFIG);
+
+    // 2. Toast Helper & Menu Navigation
+    const previewToast = document.getElementById('previewToast');
+    const toastMessage = document.getElementById('toastMessage');
+    let toastTimer;
+
+    function showToast(msg) {
+      toastMessage.textContent = msg;
+      previewToast.classList.remove('translate-y-6', 'opacity-0');
+      previewToast.classList.add('translate-y-0', 'opacity-100');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(closeToast, 3400);
+    }
+
+    function closeToast() {
+      previewToast.classList.add('translate-y-6', 'opacity-0');
+      previewToast.classList.remove('translate-y-0', 'opacity-100');
+    }
+
+    // 3. Mobile Navigation Drawer
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    const mobileDrawer = document.getElementById('mobileDrawer');
+    const menuIconOpen = document.getElementById('menuIconOpen');
+    const menuIconClose = document.getElementById('menuIconClose');
+
+    function toggleMobileMenu(forceClose = false) {
+      const isOpen = !mobileDrawer.classList.contains('hidden');
+      const shouldClose = forceClose || isOpen;
+      mobileDrawer.classList.toggle('hidden', shouldClose);
+      menuIconOpen.classList.toggle('hidden', !shouldClose);
+      menuIconClose.classList.toggle('hidden', shouldClose);
+      mobileMenuBtn.setAttribute('aria-expanded', String(!shouldClose));
+    }
+
+    mobileMenuBtn.addEventListener('click', () => toggleMobileMenu());
+    document.querySelectorAll('.mobile-nav-link').forEach((link) => {
+      link.addEventListener('click', () => toggleMobileMenu(true));
+    });
+
+    // 3b. Menu Popup — any link to "#menu" opens it
+    const menuModal = document.getElementById('menuModal');
+    const menuScroll = document.getElementById('menuScroll');
+    const menuCloseBtn = document.getElementById('menuCloseBtn');
+    const menuImage = document.getElementById('menuImage');
+    let menuReturnFocus = null;
+    let menuPushedHistory = false;
+
+    menuImage.addEventListener('error', () => {
+      menuImage.classList.add('hidden');
+      document.getElementById('menuImageError').classList.remove('hidden');
+    });
+
+    function openMenu({ fromHistory = false } = {}) {
+      if (menuModal.classList.contains('is-open')) return;
+      menuReturnFocus = document.activeElement;
+      menuImage.loading = 'eager';
+      menuScroll.scrollTop = 0;
+      menuModal.classList.add('is-open');
+      menuModal.setAttribute('aria-hidden', 'false');
+      document.documentElement.style.overflow = 'hidden'; // lock page scroll (keeps sticky hero intact)
+      // Add a history entry so the phone's Back button closes the menu
+      if (!fromHistory && location.hash !== '#menu') {
+        history.pushState({ menu: true }, '', '#menu');
+        menuPushedHistory = true;
+      }
+      setTimeout(() => menuCloseBtn.focus({ preventScroll: true }), 50);
+    }
+
+    function closeMenu({ fromHistory = false } = {}) {
+      if (!menuModal.classList.contains('is-open')) return;
+      menuModal.classList.remove('is-open');
+      menuModal.setAttribute('aria-hidden', 'true');
+      document.documentElement.style.overflow = '';
+      if (!fromHistory && location.hash === '#menu') {
+        if (menuPushedHistory) history.back();
+        else history.replaceState(null, '', location.pathname + location.search);
+      }
+      menuPushedHistory = false;
+      if (menuReturnFocus && menuReturnFocus.focus) menuReturnFocus.focus({ preventScroll: true });
+    }
+
+    document.querySelectorAll('a[href="#menu"]').forEach((link) => {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        openMenu();
+      });
+    });
+
+    menuCloseBtn.addEventListener('click', () => closeMenu());
+
+    // Tap anywhere outside the menu image to close
+    menuModal.addEventListener('click', (e) => {
+      if (!e.target.closest('.menu-sheet') && !e.target.closest('#menuCloseBtn')) closeMenu();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeMenu();
+      // Keep keyboard focus inside the popup while it's open
+      if (e.key === 'Tab' && menuModal.classList.contains('is-open')) {
+        e.preventDefault();
+        menuCloseBtn.focus();
+      }
+    });
+
+    window.addEventListener('popstate', () => {
+      if (location.hash === '#menu') openMenu({ fromHistory: true });
+      else closeMenu({ fromHistory: true });
+    });
+
+    // Opening the site with …/#menu shows the menu straight away
+    if (location.hash === '#menu') openMenu({ fromHistory: true });
+
+    // 4. Scroll-Reveal Observer for Content Sections Below Hero
+    const revealEls = document.querySelectorAll('.reveal-section');
+    const revealObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            revealObserver.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12 }
+    );
+    revealEls.forEach((el) => revealObserver.observe(el));
+
+    // =========================================================
+    // 5. ZERO-LAG CANVAS FRAME-BAKER & INERTIA SCRUB ENGINE
+    // =========================================================
+    const heroRunway = document.getElementById('top');
+    const heroStage = document.getElementById('heroStage');
+    const scrubCanvas = document.getElementById('scrubCanvas');
+    const ctx = scrubCanvas.getContext('2d', { alpha: false });
+    const decoderVideo = document.getElementById('decoderVideo');
+
+    // Baking Progress Pill
+    const bakeStatusPill = document.getElementById('bakeStatusPill');
+    const bakeStatusText = document.getElementById('bakeStatusText');
+    const bakeBarTrack = document.getElementById('bakeBarTrack');
+    const bakeBarFill = document.getElementById('bakeBarFill');
+
+    // Navbar elements
+    const mainNavbar = document.getElementById('mainNavbar');
+    const navBrand = document.getElementById('navBrand');
+    const navLinks = document.getElementById('navLinks');
+    const navCta = document.getElementById('navCta');
+
+    // Story Beats & Progress Rail
+    const beat0 = document.getElementById('beat0');
+    const beat1 = document.getElementById('beat1');
+    const beat2 = document.getElementById('beat2');
+    const beat3 = document.getElementById('beat3');
+    const railFill = document.getElementById('railFill');
+    const railTimecode = document.getElementById('railTimecode');
+    const railMark1 = document.getElementById('railMark1');
+    const railMark2 = document.getElementById('railMark2');
+    const railMark3 = document.getElementById('railMark3');
+
+    // Engine State
+    let frames = []; // Array of GPU-ready ImageBitmap objects
+    let videoDuration = 10.0; // Default 10s for procedural fallback; updated dynamically on video load
+    let targetProgress = 0;
+    let smoothProgress = 0;
+    let lastDrawnFrameIndex = -1;
+    let isRafRunning = false;
+    let activeBakeId = 0; // Cancels previous bake if user loads a new video mid-bake
+    let currentObjectUrl = null;
+    let navPastHero = false;
+    let pillHideTimer = null;
+
+    // Resize Canvas with capped DPR (max 1.5 for crispness + 60 FPS GPU fill rate)
+    let viewportW = window.innerWidth;
+    let viewportH = window.innerHeight;
+
+    function resizeCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      // Measure the sticky stage itself so the canvas always matches what's on screen
+      viewportW = heroStage.clientWidth || window.innerWidth;
+      viewportH = heroStage.clientHeight || window.innerHeight;
+      scrubCanvas.width = Math.round(viewportW * dpr);
+      scrubCanvas.height = Math.round(viewportH * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.imageSmoothingQuality = 'high';
+      lastDrawnFrameIndex = -1; // Force immediate redraw
+      renderCurrentVisual(smoothProgress, true);
+      wakeLoop();
+    }
+    window.addEventListener('resize', resizeCanvas, { passive: true });
+
+    // Free old ImageBitmap GPU memory cleanly
+    function disposeFrames() {
+      for (let i = 0; i < frames.length; i++) {
+        if (frames[i] && typeof frames[i].close === 'function') {
+          frames[i].close();
+        }
+      }
+      frames = [];
+      lastDrawnFrameIndex = -1;
+    }
+
+    // Draw ImageBitmap onto Canvas with exact CSS `object-fit: cover` math
+    function drawCoverBitmap(bitmap) {
+      const imgW = bitmap.width;
+      const imgH = bitmap.height;
+      const canvasRatio = viewportW / viewportH;
+      const imgRatio = imgW / imgH;
+
+      let drawW, drawH, offsetX, offsetY;
+      if (imgRatio > canvasRatio) {
+        drawH = viewportH;
+        drawW = imgW * (viewportH / imgH);
+        offsetX = (viewportW - drawW) * 0.5;
+        offsetY = 0;
+      } else {
+        drawW = viewportW;
+        drawH = imgH * (viewportW / imgW);
+        offsetX = 0;
+        offsetY = (viewportH - drawH) * 0.5;
+      }
+      ctx.drawImage(bitmap, offsetX, offsetY, drawW, drawH);
+    }
+
+    // =========================================================
+    // 6. SYNCHRONIZED PROCEDURAL COFFEE FALLBACK (60 FPS SCRUB)
+    //    0.00->0.33: Rotating bean cracking open & falling grounds
+    //    0.33->0.66: Macro coffee bloom & golden crema extraction pour
+    //    0.66->1.00: Steaming ceramic espresso cup pullback
+    // =========================================================
+    const grounds = Array.from({ length: 48 }, (_, i) => ({
+      spread: ((i * 37) % 100) / 100 - 0.5,
+      speed: 0.7 + ((i * 23) % 100) / 150,
+      size: 1.8 + ((i * 11) % 3.5),
+      phase: ((i * 29) % 100) / 100,
+    }));
+
+    function clamp(v, min, max) {
+      return v < min ? min : v > max ? max : v;
+    }
+
+    function drawProceduralFallback(p) {
+      const w = viewportW;
+      const h = viewportH;
+      const cx = w * 0.5;
+      const cy = h * 0.5;
+
+      // Warm dark chocolate to sunlit cream ambient backdrop
+      const bg = ctx.createRadialGradient(cx, cy * 0.85, 30, cx, cy, Math.max(w, h) * 0.85);
+      bg.addColorStop(0, '#4A3328');
+      bg.addColorStop(0.55, '#2E1F19');
+      bg.addColorStop(1, '#1A110E');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
+
+      // ACT 1 (0.00 -> 0.36): Rotating Coffee Bean Cracking Open & Falling Grounds
+      if (p < 0.38) {
+        const act = clamp(p / 0.33, 0, 1);
+        const alpha = p > 0.30 ? clamp(1 - (p - 0.30) / 0.08, 0, 1) : 1;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+
+        const beanY = cy - h * 0.08;
+        const rx = Math.min(w, h) * 0.12;
+        const ry = rx * 1.38;
+        const crackGap = act * 28;
+
+        ctx.save();
+        ctx.translate(cx, beanY);
+        ctx.rotate(act * 0.55 - 0.2);
+
+        // Left half of roasted bean
+        ctx.save();
+        ctx.translate(-crackGap, 0);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, rx, ry, 0, Math.PI * 0.5, Math.PI * 1.5);
+        ctx.fillStyle = '#5C3D2E';
+        ctx.fill();
+        ctx.strokeStyle = '#D8A482';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.restore();
+
+        // Right half of roasted bean
+        ctx.save();
+        ctx.translate(crackGap, 0);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, rx, ry, 0, -Math.PI * 0.5, Math.PI * 0.5);
+        ctx.fillStyle = '#472E22';
+        ctx.fill();
+        ctx.strokeStyle = '#D8A482';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.restore();
+
+        // Falling coffee grounds cascading downward as bean cracks
+        if (act > 0.12) {
+          const dropAlpha = clamp((act - 0.12) / 0.2, 0, 1);
+          ctx.fillStyle = `rgba(216, 164, 130, ${0.75 * dropAlpha})`;
+          for (let i = 0; i < grounds.length; i++) {
+            const g = grounds[i];
+            const fall = (act * 2.1 * g.speed + g.phase) % 1;
+            const gx = cx + g.spread * (rx * 1.4) * (0.3 + fall * 0.8);
+            const gy = beanY + ry * 0.5 + fall * (h * 0.38);
+            ctx.beginPath();
+            ctx.arc(gx, gy, g.size, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        ctx.restore();
+      }
+
+      // ACT 2 (0.30 -> 0.72): Macro Coffee Bloom & Golden Crema Extraction Pour
+      if (p >= 0.30 && p < 0.74) {
+        const act = clamp((p - 0.33) / 0.33, 0, 1);
+        const fadeIn = clamp((p - 0.30) / 0.06, 0, 1);
+        const fadeOut = p > 0.66 ? clamp(1 - (p - 0.66) / 0.08, 0, 1) : 1;
+        ctx.save();
+        ctx.globalAlpha = fadeIn * fadeOut;
+
+        // Expanding macro golden crema bloom rings
+        const maxR = Math.min(w, h) * 0.28;
+        for (let r = 0; r < 4; r++) {
+          const radius = maxR * (0.28 + act * 0.72) * (1 - r * 0.18);
+          const grad = ctx.createRadialGradient(cx, cy, radius * 0.15, cx, cy, radius);
+          grad.addColorStop(0, 'rgba(223, 172, 120, 0.25)');
+          grad.addColorStop(0.7, 'rgba(156, 107, 78, 0.35)');
+          grad.addColorStop(1, 'rgba(61, 43, 36, 0)');
+          ctx.beginPath();
+          ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+          ctx.fillStyle = grad;
+          ctx.fill();
+        }
+
+        // Twin silky extraction streams from top
+        const streamTop = cy - h * 0.35;
+        const streamBottom = cy + 10;
+        const streamProgress = clamp(act * 2.2, 0, 1);
+        const streamGrad = ctx.createLinearGradient(0, streamTop, 0, streamBottom);
+        streamGrad.addColorStop(0, '#5C3A28');
+        streamGrad.addColorStop(0.55, '#D8A482');
+        streamGrad.addColorStop(1, '#9C6B4E');
+
+        ctx.strokeStyle = streamGrad;
+        ctx.lineWidth = 5;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(cx - 18, streamTop);
+        ctx.lineTo(cx - 12, streamTop + (streamBottom - streamTop) * streamProgress);
+        ctx.moveTo(cx + 18, streamTop);
+        ctx.lineTo(cx + 12, streamTop + (streamBottom - streamTop) * streamProgress);
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      // ACT 3 (0.64 -> 1.00): Steaming Ceramic Espresso Cup Pullback
+      if (p >= 0.64) {
+        const act = clamp((p - 0.66) / 0.34, 0, 1);
+        const fadeIn = clamp((p - 0.64) / 0.08, 0, 1);
+        ctx.save();
+        ctx.globalAlpha = fadeIn;
+
+        // Subtle camera pullback scale (1.12 -> 0.94)
+        const scale = 1.12 - act * 0.18;
+        ctx.translate(cx, cy + h * 0.06);
+        ctx.scale(scale, scale);
+
+        const cupW = Math.min(w, h) * 0.28;
+        const cupH = cupW * 0.56;
+
+        // Saucer
+        ctx.beginPath();
+        ctx.ellipse(0, cupH + 8, cupW * 0.85, 16, 0, 0, Math.PI * 2);
+        ctx.fillStyle = '#3D2B24';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(247, 245, 240, 0.14)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // Ceramic Cup Body
+        ctx.beginPath();
+        ctx.moveTo(-cupW * 0.5, 0);
+        ctx.bezierCurveTo(-cupW * 0.5, cupH, -cupW * 0.34, cupH, 0, cupH);
+        ctx.bezierCurveTo(cupW * 0.34, cupH, cupW * 0.5, cupH, cupW * 0.5, 0);
+        ctx.closePath();
+        ctx.fillStyle = '#F7F5F0';
+        ctx.fill();
+
+        // Cup Handle
+        ctx.beginPath();
+        ctx.arc(cupW * 0.5 + 6, cupH * 0.42, cupH * 0.26, -Math.PI * 0.45, Math.PI * 0.45);
+        ctx.lineWidth = 9;
+        ctx.strokeStyle = '#F7F5F0';
+        ctx.stroke();
+
+        // Rich Golden Crema Top
+        const crema = ctx.createRadialGradient(-8, 0, 6, 0, 2, cupW * 0.48);
+        crema.addColorStop(0, '#E3B485');
+        crema.addColorStop(0.65, '#9C6B4E');
+        crema.addColorStop(1, '#3D2B24');
+        ctx.beginPath();
+        ctx.ellipse(0, 2, cupW * 0.46, 15, 0, 0, Math.PI * 2);
+        ctx.fillStyle = crema;
+        ctx.fill();
+
+        // Rising Steam Wisps
+        ctx.lineCap = 'round';
+        for (let s = 0; s < 3; s++) {
+          const sx = (s - 1) * 32;
+          const wave = act * 3.5 + s * 1.3;
+          ctx.beginPath();
+          ctx.moveTo(sx, -14);
+          ctx.bezierCurveTo(
+            sx - Math.sin(wave) * 24,
+            -75 - act * 25,
+            sx + Math.cos(wave) * 26,
+            -135 - act * 35,
+            sx + Math.sin(wave * 0.8) * 14,
+            -195 - act * 45
+          );
+          ctx.strokeStyle = `rgba(247, 245, 240, ${0.22 + s * 0.07})`;
+          ctx.lineWidth = 5 - s;
+          ctx.stroke();
+        }
+
+        ctx.restore();
+      }
+    }
+
+    // =========================================================
+    // 7. CLIENT-SIDE FRAME-BAKER (ANY MP4 / MOV / WEBM -> ImageBitmap[])
+    // =========================================================
+    function showBakePill(text, percent, showBar = true) {
+      clearTimeout(pillHideTimer);
+      bakeStatusText.textContent = text;
+      bakeBarTrack.classList.toggle('hidden', !showBar);
+      bakeBarFill.style.width = `${clamp(percent, 0, 100)}%`;
+      bakeStatusPill.classList.remove('opacity-0');
+      bakeStatusPill.classList.add('opacity-100');
+    }
+
+    function hideBakePill(delay = 0) {
+      clearTimeout(pillHideTimer);
+      pillHideTimer = setTimeout(() => {
+        bakeStatusPill.classList.remove('opacity-100');
+        bakeStatusPill.classList.add('opacity-0');
+      }, delay);
+    }
+
+    // Robust seek: waits for the seek to really finish AND for the new frame to be
+    // decoded before we copy it. (The old 280ms timeout grabbed frames before the
+    // decoder caught up, so every cached frame ended up identical / blank.)
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+    async function seekVideoSafe(video, timeSec) {
+      await new Promise((resolve) => {
+        let settled = false;
+        const finish = () => {
+          if (settled) return;
+          settled = true;
+          video.removeEventListener('seeked', onSeeked);
+          clearTimeout(timer);
+          resolve();
+        };
+        // Ignore stray `seeked` events from an earlier seek
+        const onSeeked = () => {
+          if (!video.seeking) finish();
+        };
+        const timer = setTimeout(finish, 5000);
+        video.addEventListener('seeked', onSeeked);
+        try {
+          video.currentTime = timeSec;
+        } catch (_) {
+          finish();
+        }
+      });
+
+      // Make sure decoded pixels are actually available
+      for (let tries = 0; video.readyState < 2 && tries < 40; tries++) {
+        await sleep(25);
+      }
+      return video.readyState >= 2;
+    }
+
+    // Coarse-to-fine bake order: grab every 16th frame first, then 8th, 4th, 2nd, 1st.
+    // The WHOLE scroll gets real video almost immediately and simply sharpens over time.
+    function buildBakeOrder(n) {
+      const order = [];
+      const seen = new Uint8Array(n);
+      for (let step = 16; step >= 1; step >>= 1) {
+        for (let i = 0; i < n; i += step) {
+          if (!seen[i]) { seen[i] = 1; order.push(i); }
+        }
+        if (step === 16 && !seen[n - 1]) { seen[n - 1] = 1; order.push(n - 1); }
+      }
+      return order;
+    }
+
+    // Find the closest frame that's already baked (used while baking is still running)
+    function nearestFrame(idx) {
+      const n = frames.length;
+      if (frames[idx]) return idx;
+      for (let d = 1; d < n; d++) {
+        if (idx - d >= 0 && frames[idx - d]) return idx - d;
+        if (idx + d < n && frames[idx + d]) return idx + d;
+      }
+      return -1;
+    }
+
+    async function bakeVideoToFrames(srcUrl, displayName = 'video') {
+      const bakeId = ++activeBakeId;
+      disposeFrames();
+
+      decoderVideo.pause();
+      decoderVideo.src = srcUrl;
+      decoderVideo.load();
+
+      // Wait for metadata
+      const loaded = await new Promise((resolve) => {
+        const onMeta = () => {
+          cleanup();
+          resolve(true);
+        };
+        const onErr = () => {
+          cleanup();
+          resolve(false);
+        };
+        const cleanup = () => {
+          decoderVideo.removeEventListener('loadedmetadata', onMeta);
+          decoderVideo.removeEventListener('error', onErr);
+        };
+        decoderVideo.addEventListener('loadedmetadata', onMeta, { once: true });
+        decoderVideo.addEventListener('error', onErr, { once: true });
+      });
+
+      if (!loaded || bakeId !== activeBakeId) return false;
+
+      const duration = decoderVideo.duration;
+      const vidW = decoderVideo.videoWidth;
+      const vidH = decoderVideo.videoHeight;
+      if (!duration || !isFinite(duration) || !vidW || !vidH) return false;
+
+      // Make sure the first frame is decoded before we start copying frames
+      if (decoderVideo.readyState < 2) {
+        await new Promise((resolve) => {
+          const t = setTimeout(resolve, 3000);
+          decoderVideo.addEventListener('loadeddata', () => { clearTimeout(t); resolve(); }, { once: true });
+        });
+        if (bakeId !== activeBakeId) return false;
+      }
+
+      videoDuration = duration;
+
+      // Adaptive Frame Count & Resolution (Desktop vs Mobile)
+      const isMobile = window.innerWidth < 768;
+      const maxFrames = isMobile ? 95 : 150;
+      const maxCaptureW = isMobile ? 640 : 1024;
+      const totalFrames = Math.min(maxFrames, Math.max(60, Math.round(duration * 18)));
+
+      const scale = Math.min(1, maxCaptureW / vidW);
+      const capW = Math.max(2, Math.round(vidW * scale));
+      const capH = Math.max(2, Math.round(vidH * scale));
+
+      const offscreen = document.createElement('canvas');
+      offscreen.width = capW;
+      offscreen.height = capH;
+      const offCtx = offscreen.getContext('2d', { alpha: false });
+
+      showBakePill('Loading video… 0%', 0, true);
+
+      const maxTime = Math.max(0.01, duration - 0.04);
+      const order = buildBakeOrder(totalFrames);
+      const pending = new Array(totalFrames).fill(null);
+      let baked = 0;
+      let failed = 0;
+
+      for (let k = 0; k < order.length; k++) {
+        if (bakeId !== activeBakeId) return false;
+
+        const i = order[k];
+        const t = totalFrames > 1 ? (i / (totalFrames - 1)) * maxTime : 0;
+        const ready = await seekVideoSafe(decoderVideo, t);
+
+        if (bakeId !== activeBakeId) return false;
+
+        if (!ready) {
+          failed++;
+          // If the very first frames can't be decoded the codec isn't supported (e.g. iPhone HEVC .mov)
+          if (k === 0) {
+            showBakePill("This video's format can't be decoded here — export it as H.264 MP4", 0, false);
+            hideBakePill(5000);
+            return false;
+          }
+          continue;
+        }
+
+        offCtx.drawImage(decoderVideo, 0, 0, capW, capH);
+        const bitmap = await createImageBitmap(offscreen);
+        if (bakeId !== activeBakeId) { bitmap.close(); return false; }
+
+        // Switch the renderer over to the new (partially filled) frame set on the first frame
+        if (baked === 0) frames = pending;
+        frames[i] = bitmap;
+        baked++;
+
+        // Repaint right away so newly baked frames appear while you scroll
+        lastDrawnFrameIndex = -1;
+        renderCurrentVisual(smoothProgress, true);
+
+        // Update progress bar & yield every 3 frames so the UI stays fluid
+        if (k % 3 === 0 || k === order.length - 1) {
+          const pct = Math.round(((k + 1) / order.length) * 100);
+          showBakePill(`Loading video… ${pct}%`, pct, true);
+          await sleep(0);
+        }
+      }
+
+      if (bakeId !== activeBakeId) return false;
+
+      // Final crisp redraw at current scroll position & 2-second confirmation
+      lastDrawnFrameIndex = -1;
+      renderCurrentVisual(smoothProgress, true);
+      hideBakePill(300);
+      return baked > 0;
+    }
+
+    // Download the whole video into memory first. A Blob URL is ALWAYS seekable,
+    // even on servers that don't support HTTP range requests (python http.server,
+    // some hosts/CDNs). Without this, seeking silently fails and every cached
+    // frame is the first frame.
+    async function resolveVideoUrl(path) {
+      try {
+        const res = await fetch(path);
+        if (!res.ok) return null; // file doesn't exist
+        const blob = await res.blob();
+        if (currentObjectUrl) URL.revokeObjectURL(currentObjectUrl);
+        currentObjectUrl = URL.createObjectURL(blob);
+        return currentObjectUrl;
+      } catch (_) {
+        return path; // e.g. opened via file:// — let the <video> load it directly
+      }
+    }
+
+    // Auto-load the hero video (keep video_1.mp4 next to index.html)
+    async function tryAutoLoadDefaultVideos() {
+      const candidates = ['./video_1.mp4'];
+      for (const path of candidates) {
+        const url = await resolveVideoUrl(path);
+        if (!url) continue;
+        if (await bakeVideoToFrames(url, path)) return;
+      }
+    }
+
+    // =========================================================
+    // 8. ON-DEMAND 60 FPS INERTIA LOOP (ZERO IDLE CPU)
+    // =========================================================
+    function computeBeatAlpha(p, start, inEnd, outStart, end) {
+      if (p <= start || p >= end) return 0;
+      if (p < inEnd) return (p - start) / (inEnd - start);
+      if (p > outStart) return (end - p) / (end - outStart);
+      return 1;
+    }
+
+    function updateBeat(el, p, start, inEnd, outStart, end) {
+      const alpha = computeBeatAlpha(p, start, inEnd, outStart, end);
+      const y = (1 - alpha) * 20;
+      el.style.opacity = alpha.toFixed(3);
+      el.style.transform = `translate3d(0, ${y.toFixed(1)}px, 0)`;
+    }
+
+    function formatTime(sec) {
+      const s = Math.max(0, Math.round(sec));
+      const m = String(Math.floor(s / 60)).padStart(2, '0');
+      const r = String(s % 60).padStart(2, '0');
+      return `${m}:${r}`;
+    }
+
+    function updateNavbarTheme(isPast) {
+      if (isPast === navPastHero) return;
+      navPastHero = isPast;
+      if (isPast) {
+        mainNavbar.classList.remove('border-transparent', 'bg-transparent');
+        mainNavbar.classList.add('border-hairline', 'bg-[#F7F5F0]/92', 'backdrop-blur-md');
+        navBrand.classList.remove('text-ivory');
+        navBrand.classList.add('text-espresso');
+        navLinks.classList.remove('text-ivory/85');
+        navLinks.classList.add('text-espresso-muted');
+        navCta.classList.remove('border-ivory/35', 'bg-ivory/15', 'text-ivory');
+        navCta.classList.add('border-espresso', 'bg-espresso', 'text-ivory');
+        mobileMenuBtn.classList.remove('border-ivory/30', 'bg-espresso-dark/40', 'text-ivory');
+        mobileMenuBtn.classList.add('border-hairline', 'bg-sand/80', 'text-espresso');
+      } else {
+        mainNavbar.classList.add('border-transparent', 'bg-transparent');
+        mainNavbar.classList.remove('border-hairline', 'bg-[#F7F5F0]/92', 'backdrop-blur-md');
+        navBrand.classList.add('text-ivory');
+        navBrand.classList.remove('text-espresso');
+        navLinks.classList.add('text-ivory/85');
+        navLinks.classList.remove('text-espresso-muted');
+        navCta.classList.remove('border-espresso', 'bg-espresso');
+        navCta.classList.add('border-ivory/35', 'bg-ivory/15', 'text-ivory');
+        mobileMenuBtn.classList.add('border-ivory/30', 'bg-espresso-dark/40', 'text-ivory');
+        mobileMenuBtn.classList.remove('border-hairline', 'bg-sand/80', 'text-espresso');
+      }
+    }
+
+    function renderCurrentVisual(p, forceDraw = false) {
+      // 1. Draw Baked ImageBitmap Frame OR Procedural Fallback
+      if (frames.length > 0) {
+        // Sub-frame position: blend the two neighbouring frames so the scrub
+        // looks like continuous video instead of stepping frame-by-frame.
+        const pos = p * (frames.length - 1);
+        const drawKey = Math.round(pos * 24); // redraw only when the visible blend changes
+        if (forceDraw || drawKey !== lastDrawnFrameIndex) {
+          const i0 = Math.floor(pos);
+          const frac = pos - i0;
+          const a = nearestFrame(i0);
+          if (a !== -1) {
+            ctx.globalAlpha = 1;
+            drawCoverBitmap(frames[a]);
+            const b = i0 + 1;
+            if (frac > 0.02 && b < frames.length && frames[b] && b !== a) {
+              ctx.globalAlpha = frac;
+              drawCoverBitmap(frames[b]);
+              ctx.globalAlpha = 1;
+            }
+            lastDrawnFrameIndex = drawKey;
+          }
+        }
+      } else {
+        drawProceduralFallback(p);
+      }
+
+      // 2. Choreographed 4 Editorial Story Beats
+      updateBeat(beat0, p, -0.05, 0.01, 0.14, 0.22);
+      updateBeat(beat1, p, 0.26, 0.31, 0.43, 0.48);
+      updateBeat(beat2, p, 0.52, 0.57, 0.69, 0.74);
+      updateBeat(beat3, p, 0.78, 0.83, 0.93, 0.99);
+
+      // 3. Right-Edge Vertical Progress Rail (GPU scaleY) & Dynamic Timecode
+      railFill.style.transform = `scaleY(${p.toFixed(4)})`;
+      railTimecode.textContent = `${formatTime(p * videoDuration)} / ${formatTime(videoDuration)}`;
+
+      railMark1.className = p >= 0.26 && p < 0.50
+        ? 'text-[#D8A482] font-semibold transition-colors duration-200'
+        : 'text-ivory/40 transition-colors duration-200';
+      railMark2.className = p >= 0.50 && p < 0.76
+        ? 'text-[#D8A482] font-semibold transition-colors duration-200'
+        : 'text-ivory/40 transition-colors duration-200';
+      railMark3.className = p >= 0.76
+        ? 'text-[#D8A482] font-semibold transition-colors duration-200'
+        : 'text-ivory/40 transition-colors duration-200';
+    }
+
+    function updateScrollTarget() {
+      const rect = heroRunway.getBoundingClientRect();
+      const scrollable = heroRunway.offsetHeight - heroStage.offsetHeight;
+      if (scrollable <= 0) {
+        targetProgress = 0;
+        return;
+      }
+      const scrolled = -rect.top;
+      targetProgress = clamp(scrolled / scrollable, 0, 1);
+      updateNavbarTheme(scrolled >= scrollable - 40);
+      wakeLoop();
+    }
+
+    // Time-based easing: same feel on 60Hz, 120Hz and slower devices.
+    // Higher = more "live" / tighter to the scrollbar, lower = floatier glide.
+    const SCRUB_RESPONSIVENESS = 11;
+    let lastTickTime = 0;
+
+    function tick(now) {
+      const dt = lastTickTime ? Math.min(0.05, (now - lastTickTime) / 1000) : 1 / 60;
+      lastTickTime = now;
+
+      const ease = 1 - Math.exp(-dt * SCRUB_RESPONSIVENESS);
+      smoothProgress += (targetProgress - smoothProgress) * ease;
+
+      if (Math.abs(targetProgress - smoothProgress) < 0.0002) {
+        smoothProgress = targetProgress;
+        renderCurrentVisual(smoothProgress, false);
+        isRafRunning = false;
+        lastTickTime = 0;
+        return; // Sleep automatically when settled (zero idle CPU)
+      }
+
+      renderCurrentVisual(smoothProgress, false);
+      requestAnimationFrame(tick);
+    }
+
+    function wakeLoop() {
+      if (!isRafRunning) {
+        isRafRunning = true;
+        lastTickTime = 0;
+        requestAnimationFrame(tick);
+      }
+    }
+
+    window.addEventListener('scroll', updateScrollTarget, { passive: true });
+
+    // Initialize Canvas, First Frame & Auto-Load Attempt
+    resizeCanvas();
+    updateScrollTarget();
+    renderCurrentVisual(0, true);
+    tryAutoLoadDefaultVideos();
+  </script>
+</body>
+</html>
