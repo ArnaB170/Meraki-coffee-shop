@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600&family=Syne:wght@600;700;800&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600&family=Syne:wght@700&display=swap"
     rel="stylesheet"
   />
 
@@ -138,6 +138,9 @@
       transform: translate3d(0, 24px, 0);
       will-change: opacity, transform;
     }
+
+    .rail-mark { color: rgba(247, 245, 240, 0.4); transition: color 0.2s ease; }
+    .rail-mark.is-active { color: #D8A482; font-weight: 600; }
 
     /* Right-edge progress fill using GPU scaleY */
     #railFill {
@@ -394,9 +397,9 @@
         class="pointer-events-none absolute top-1/2 right-3 z-20 flex -translate-y-1/2 flex-col items-center gap-3 sm:right-7 sm:gap-4"
       >
         <div class="flex flex-col items-center gap-3 text-[10px] font-medium tracking-[0.18em]">
-          <span id="railMark1" class="text-ivory/40 transition-colors duration-200">01</span>
-          <span id="railMark2" class="text-ivory/40 transition-colors duration-200">02</span>
-          <span id="railMark3" class="text-ivory/40 transition-colors duration-200">03</span>
+          <span id="railMark1" class="rail-mark">01</span>
+          <span id="railMark2" class="rail-mark">02</span>
+          <span id="railMark3" class="rail-mark">03</span>
         </div>
 
         <div class="relative h-16 w-[2px] overflow-hidden rounded-full bg-ivory/25 sm:h-24">
@@ -1001,8 +1004,12 @@
     let viewportH = window.innerHeight;
 
     let lastCanvasSize = '';
+    // The cached frames are at most ~1000px wide, so a bigger canvas only costs
+    // GPU time without looking sharper. Cap the drawing buffer accordingly.
+    const MAX_CANVAS_WIDTH = 1280;
     function resizeCanvas() {
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const cssW = heroStage.clientWidth || window.innerWidth;
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5, MAX_CANVAS_WIDTH / cssW);
       const sizeKey = `${heroStage.clientWidth}x${heroStage.clientHeight}@${dpr}`;
       if (sizeKey === lastCanvasSize) { updateScrollTarget(); return; }
       lastCanvasSize = sizeKey;
@@ -1263,20 +1270,28 @@
     // =========================================================
     // 7. CLIENT-SIDE FRAME-BAKER (ANY MP4 / MOV / WEBM -> ImageBitmap[])
     // =========================================================
+    let pillVisible = false;
     function showBakePill(text, percent, showBar = true) {
       clearTimeout(pillHideTimer);
-      bakeStatusText.textContent = text;
-      bakeBarTrack.classList.toggle('hidden', !showBar);
+      if (bakeStatusText.textContent !== text) bakeStatusText.textContent = text;
+      if (bakeBarTrack.classList.contains('hidden') === showBar) bakeBarTrack.classList.toggle('hidden', !showBar);
       bakeBarFill.style.width = `${clamp(percent, 0, 100)}%`;
-      bakeStatusPill.classList.remove('opacity-0');
-      bakeStatusPill.classList.add('opacity-100');
+      if (!pillVisible) {
+        pillVisible = true;
+        bakeStatusPill.style.visibility = 'visible';
+        bakeStatusPill.classList.remove('opacity-0');
+        bakeStatusPill.classList.add('opacity-100');
+      }
     }
 
     function hideBakePill(delay = 0) {
       clearTimeout(pillHideTimer);
       pillHideTimer = setTimeout(() => {
+        pillVisible = false;
         bakeStatusPill.classList.remove('opacity-100');
         bakeStatusPill.classList.add('opacity-0');
+        // After the fade, take it out of rendering entirely (its blur is expensive over video)
+        pillHideTimer = setTimeout(() => { if (!pillVisible) bakeStatusPill.style.visibility = 'hidden'; }, 350);
       }, delay);
     }
 
@@ -1389,9 +1404,12 @@
 
       // Adaptive frame count & resolution (phones get fewer, smaller frames)
       const isMobile = window.innerWidth < 768;
-      const maxFrames = isMobile ? 96 : 150;
-      const maxCaptureW = isMobile ? 720 : 1024;
-      const totalFrames = Math.min(maxFrames, Math.max(48, Math.round(duration * 18)));
+      const lowMemory = (navigator.deviceMemory || 8) <= 4;
+      const light = isMobile || lowMemory;
+      // Frame blending smooths between frames, so ~12 per second of video is plenty
+      const maxFrames = light ? 72 : 120;
+      const maxCaptureW = light ? 640 : 960;
+      const totalFrames = Math.min(maxFrames, Math.max(36, Math.round(duration * 12)));
 
       const scale = Math.min(1, maxCaptureW / vidW);
       const capW = Math.max(2, Math.round(vidW * scale));
@@ -1508,6 +1526,13 @@
       lastDrawnFrameIndex = -1;
       renderCurrentVisual(smoothProgress, true);
       hideBakePill(300);
+      // Frames are cached — release the video decoder and its buffered data
+      if (baked > 0) {
+        decoderVideo.pause();
+        decoderVideo.removeAttribute('src');
+        decoderVideo.load();
+        if (currentObjectUrl) { URL.revokeObjectURL(currentObjectUrl); currentObjectUrl = null; }
+      }
       return baked > 0;
     }
 
@@ -1538,11 +1563,24 @@
       return 1;
     }
 
+    let lastTimecode = '';
+    let lastChapter = -1;
+
+    // Skip DOM writes when nothing changed (saves style recalcs on every frame)
+    function setStyleIfChanged(el, prop, value) {
+      const cache = el._styleCache || (el._styleCache = {});
+      if (cache[prop] !== value) {
+        cache[prop] = value;
+        el.style[prop] = value;
+      }
+    }
+
     function updateBeat(el, p, start, inEnd, outStart, end) {
       const alpha = computeBeatAlpha(p, start, inEnd, outStart, end);
       const y = (1 - alpha) * 20;
-      el.style.opacity = alpha.toFixed(3);
-      el.style.transform = `translate3d(0, ${y.toFixed(1)}px, 0)`;
+      setStyleIfChanged(el, 'opacity', alpha.toFixed(2));
+      setStyleIfChanged(el, 'transform', `translate3d(0, ${y.toFixed(1)}px, 0)`);
+      setStyleIfChanged(el, 'visibility', alpha > 0 ? 'visible' : 'hidden');
     }
 
     function formatTime(sec) {
@@ -1614,18 +1652,22 @@
       updateBeat(beat3, p, 0.78, 0.83, 0.93, 0.99);
 
       // 3. Right-Edge Vertical Progress Rail (GPU scaleY) & Dynamic Timecode
-      railFill.style.transform = `scaleY(${p.toFixed(4)})`;
-      railTimecode.textContent = `${formatTime(p * videoDuration)} / ${formatTime(videoDuration)}`;
+      setStyleIfChanged(railFill, 'transform', `scaleY(${p.toFixed(3)})`);
+      const timecode = `${formatTime(p * videoDuration)} / ${formatTime(videoDuration)}`;
+      if (timecode !== lastTimecode) {
+        lastTimecode = timecode;
+        railTimecode.textContent = timecode;
+      }
 
-      railMark1.className = p >= 0.26 && p < 0.50
-        ? 'text-[#D8A482] font-semibold transition-colors duration-200'
-        : 'text-ivory/40 transition-colors duration-200';
-      railMark2.className = p >= 0.50 && p < 0.76
-        ? 'text-[#D8A482] font-semibold transition-colors duration-200'
-        : 'text-ivory/40 transition-colors duration-200';
-      railMark3.className = p >= 0.76
-        ? 'text-[#D8A482] font-semibold transition-colors duration-200'
-        : 'text-ivory/40 transition-colors duration-200';
+      // Only touch the DOM when the active chapter actually changes. (Rewriting
+      // classes every frame made the Tailwind CDN re-scan the page ~75×/second.)
+      const chapter = p >= 0.76 ? 3 : p >= 0.50 ? 2 : p >= 0.26 ? 1 : 0;
+      if (chapter !== lastChapter) {
+        lastChapter = chapter;
+        railMark1.classList.toggle('is-active', chapter === 1);
+        railMark2.classList.toggle('is-active', chapter === 2);
+        railMark3.classList.toggle('is-active', chapter === 3);
+      }
     }
 
     function updateScrollTarget() {
