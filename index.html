@@ -114,6 +114,10 @@
       background-color: #231814;
     }
 
+    @media (max-width: 767px) {
+      .hero-runway { height: 340vh; height: 340svh; }
+    }
+
     .hero-stage {
       position: sticky;
       top: 0;
@@ -298,6 +302,7 @@
       <!-- Hidden Video Decoder (ONLY used during background frame baking, NEVER scrubbed on scroll) -->
       <video
         id="decoderVideo"
+        src="./video_1.mp4"
         playsinline
         muted
         preload="auto"
@@ -325,10 +330,10 @@
           <p class="text-[11px] font-medium tracking-[0.32em] text-ivory/80 uppercase">
             Specialty Coffee House
           </p>
-          <h1 class="mt-3 font-display text-6xl font-bold tracking-[0.16em] text-ivory uppercase sm:text-8xl md:text-[6.5rem]">
+          <h1 class="mt-3 font-display text-[clamp(2.6rem,14vw,6.5rem)] leading-none font-bold tracking-[0.1em] text-ivory uppercase sm:tracking-[0.16em]">
             MERAKI
           </h1>
-          <p class="mt-3 font-serif text-2xl italic tracking-wide text-ivory/90 sm:text-3xl">
+          <p class="mt-3 font-serif text-xl italic tracking-wide text-ivory/90 min-[400px]:text-2xl sm:text-3xl">
             Simple Moments. Perfect Brews.
           </p>
           <div class="scroll-cue mt-10 flex flex-col items-center gap-2 text-[11px] font-medium tracking-[0.26em] text-ivory/80 uppercase">
@@ -340,13 +345,13 @@
         <!-- Beat 1 (0.26–0.48): 01 / THE GRIND -->
         <div
           id="beat1"
-          class="story-chapter flex flex-col items-start justify-center px-4 sm:px-8"
+          class="story-chapter flex flex-col items-start justify-end pr-12 pb-28 pl-1 sm:justify-center sm:px-8 sm:pb-0"
         >
           <div class="max-w-md">
             <p class="text-[11px] font-semibold tracking-[0.26em] text-[#D8A482] uppercase">
               01 / The Grind
             </p>
-            <h2 class="mt-3 font-serif text-4xl leading-tight font-normal text-ivory sm:text-5xl md:text-6xl">
+            <h2 class="mt-3 font-serif text-[2rem] leading-[1.12] font-normal text-ivory sm:text-5xl sm:leading-tight md:text-6xl">
               Freshly roasted single-origin beans cracked to precision.
             </h2>
           </div>
@@ -355,13 +360,13 @@
         <!-- Beat 2 (0.52–0.74): 02 / THE EXTRACTION -->
         <div
           id="beat2"
-          class="story-chapter flex flex-col items-end justify-center px-4 text-right sm:px-8"
+          class="story-chapter flex flex-col items-start justify-end pr-12 pb-28 pl-1 text-left sm:items-end sm:justify-center sm:px-8 sm:pb-0 sm:text-right"
         >
           <div class="max-w-md">
             <p class="text-[11px] font-semibold tracking-[0.26em] text-[#D8A482] uppercase">
               02 / The Extraction
             </p>
-            <h2 class="mt-3 font-serif text-4xl leading-tight font-normal text-ivory sm:text-5xl md:text-6xl">
+            <h2 class="mt-3 font-serif text-[2rem] leading-[1.12] font-normal text-ivory sm:text-5xl sm:leading-tight md:text-6xl">
               Nine bars of pressure, slow-drawn golden crema.
             </h2>
           </div>
@@ -370,13 +375,13 @@
         <!-- Beat 3 (0.78–0.98): 03 / THE MOMENT -->
         <div
           id="beat3"
-          class="story-chapter flex flex-col items-center justify-end pb-24 text-center sm:pb-28"
+          class="story-chapter flex flex-col items-center justify-end pb-28 text-center"
         >
           <div class="max-w-xl px-4">
             <p class="text-[11px] font-semibold tracking-[0.26em] text-[#D8A482] uppercase">
               03 / The Moment
             </p>
-            <h2 class="mt-3 font-serif text-4xl leading-tight font-normal text-ivory sm:text-5xl md:text-6xl">
+            <h2 class="mt-3 font-serif text-[2rem] leading-[1.12] font-normal text-ivory sm:text-5xl sm:leading-tight md:text-6xl">
               Poured warm in calm silence, meant to be lingered over.
             </h2>
           </div>
@@ -386,7 +391,7 @@
       <!-- Minimal Right-Edge Vertical Progress Rail -->
       <aside
         aria-label="Scroll brew progress"
-        class="pointer-events-none absolute top-1/2 right-4 z-20 flex -translate-y-1/2 flex-col items-center gap-4 sm:right-7"
+        class="pointer-events-none absolute top-1/2 right-3 z-20 flex -translate-y-1/2 flex-col items-center gap-3 sm:right-7 sm:gap-4"
       >
         <div class="flex flex-col items-center gap-3 text-[10px] font-medium tracking-[0.18em]">
           <span id="railMark1" class="text-ivory/40 transition-colors duration-200">01</span>
@@ -394,11 +399,11 @@
           <span id="railMark3" class="text-ivory/40 transition-colors duration-200">03</span>
         </div>
 
-        <div class="relative h-24 w-[2px] overflow-hidden rounded-full bg-ivory/25">
+        <div class="relative h-16 w-[2px] overflow-hidden rounded-full bg-ivory/25 sm:h-24">
           <div id="railFill" class="absolute inset-0 w-full rounded-full bg-[#D8A482]"></div>
         </div>
 
-        <div id="railTimecode" class="font-mono text-[10px] tracking-wider text-ivory/85">
+        <div id="railTimecode" class="hidden font-mono text-[10px] tracking-wider text-ivory/85 sm:block">
           00:00 / 00:10
         </div>
       </aside>
@@ -454,12 +459,12 @@
     <!-- =========================================================
          4. "THE MEANING OF MERAKI" EDITORIAL STORY SECTION
     ========================================================== -->
-    <section id="story" class="reveal-section mx-auto max-w-6xl px-5 py-24 md:px-8 md:py-32">
+    <section id="story" class="reveal-section mx-auto max-w-6xl px-5 py-16 sm:py-24 md:px-8 md:py-32">
       <div class="grid gap-12 lg:grid-cols-12 lg:gap-16">
         <!-- Left Phonetic Callout -->
         <div class="lg:col-span-5">
           <p class="text-[11px] font-semibold tracking-[0.24em] text-caramel uppercase">Our Philosophy</p>
-          <h2 class="mt-4 font-serif text-5xl font-normal tracking-tight text-espresso sm:text-6xl">
+          <h2 class="mt-4 font-serif text-[2.6rem] leading-[1.05] font-normal tracking-tight text-espresso sm:text-6xl">
             The Meaning of Meraki
           </h2>
           <p class="mt-4 font-serif text-xl leading-relaxed italic text-espresso-muted">
@@ -479,17 +484,17 @@
           </div>
 
           <!-- 3 Clean Hairline Metrics -->
-          <div class="mt-12 grid grid-cols-3 gap-4 border-t border-hairline pt-8 sm:gap-8">
+          <div class="mt-10 grid grid-cols-3 gap-3 border-t border-hairline pt-8 sm:mt-12 sm:gap-8">
             <div>
-              <div class="font-serif text-3xl font-normal text-espresso sm:text-4xl">18h</div>
+              <div class="font-serif text-[1.35rem] font-normal whitespace-nowrap text-espresso min-[400px]:text-2xl sm:text-4xl">18h</div>
               <div class="mt-1.5 text-xs font-light tracking-wide text-espresso-muted">Cold Steep</div>
             </div>
-            <div class="border-l border-hairline pl-4 sm:pl-7">
-              <div class="font-serif text-3xl font-normal text-espresso sm:text-4xl">9 Bar</div>
+            <div class="border-l border-hairline pl-3 sm:pl-7">
+              <div class="font-serif text-[1.35rem] font-normal whitespace-nowrap text-espresso min-[400px]:text-2xl sm:text-4xl">9 Bar</div>
               <div class="mt-1.5 text-xs font-light tracking-wide text-espresso-muted">Precision</div>
             </div>
-            <div class="border-l border-hairline pl-4 sm:pl-7">
-              <div class="font-serif text-3xl font-normal text-espresso sm:text-4xl">7AM–7PM</div>
+            <div class="border-l border-hairline pl-3 sm:pl-7">
+              <div class="font-serif text-[1.35rem] font-normal whitespace-nowrap text-espresso min-[400px]:text-2xl sm:text-4xl">7AM–7PM</div>
               <div class="mt-1.5 text-xs font-light tracking-wide text-espresso-muted">Open Daily</div>
             </div>
           </div>
@@ -500,9 +505,9 @@
     <!-- =========================================================
          5. "CURATED SIGNATURES" GRID (6 MERAKI MENU ITEMS)
     ========================================================== -->
-    <section id="signatures" class="reveal-section border-y border-hairline bg-sand/60 py-24 md:py-32">
+    <section id="signatures" class="reveal-section border-y border-hairline bg-sand/60 py-16 sm:py-24 md:py-32">
       <div class="mx-auto max-w-6xl px-5 md:px-8">
-        <div class="mb-14 flex flex-col justify-between gap-4 md:flex-row md:items-end">
+        <div class="mb-10 flex flex-col justify-between gap-4 sm:mb-14 md:flex-row md:items-end">
           <div>
             <p class="text-[11px] font-semibold tracking-[0.24em] text-caramel uppercase">Curated Signatures</p>
             <h2 class="mt-3 font-serif text-4xl font-normal tracking-tight text-espresso sm:text-5xl">
@@ -517,7 +522,7 @@
         <!-- 6 Editorial Signature Cards -->
         <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           <!-- 1. Espresso -->
-          <article class="group rounded-2xl border border-hairline bg-ivory p-7 transition-all duration-300 hover:-translate-y-1 hover:border-espresso/30 hover:shadow-lg hover:shadow-espresso/5">
+          <article class="group rounded-2xl border border-hairline bg-ivory p-6 sm:p-7 transition-all duration-300 hover:-translate-y-1 hover:border-espresso/30 hover:shadow-lg hover:shadow-espresso/5">
             <div class="flex items-center justify-between text-[11px] font-semibold tracking-[0.18em] text-caramel uppercase">
               <span>Coffee</span>
               <span class="text-espresso-muted/50">01</span>
@@ -531,7 +536,7 @@
           </article>
 
           <!-- 2. Iced Latte -->
-          <article class="group rounded-2xl border border-hairline bg-ivory p-7 transition-all duration-300 hover:-translate-y-1 hover:border-espresso/30 hover:shadow-lg hover:shadow-espresso/5">
+          <article class="group rounded-2xl border border-hairline bg-ivory p-6 sm:p-7 transition-all duration-300 hover:-translate-y-1 hover:border-espresso/30 hover:shadow-lg hover:shadow-espresso/5">
             <div class="flex items-center justify-between text-[11px] font-semibold tracking-[0.18em] text-caramel uppercase">
               <span>Coffee</span>
               <span class="text-espresso-muted/50">02</span>
@@ -545,7 +550,7 @@
           </article>
 
           <!-- 3. Cold Brew -->
-          <article class="group rounded-2xl border border-hairline bg-ivory p-7 transition-all duration-300 hover:-translate-y-1 hover:border-espresso/30 hover:shadow-lg hover:shadow-espresso/5">
+          <article class="group rounded-2xl border border-hairline bg-ivory p-6 sm:p-7 transition-all duration-300 hover:-translate-y-1 hover:border-espresso/30 hover:shadow-lg hover:shadow-espresso/5">
             <div class="flex items-center justify-between text-[11px] font-semibold tracking-[0.18em] text-caramel uppercase">
               <span>Coffee</span>
               <span class="text-espresso-muted/50">03</span>
@@ -559,7 +564,7 @@
           </article>
 
           <!-- 4. Matcha Latte -->
-          <article class="group rounded-2xl border border-hairline bg-ivory p-7 transition-all duration-300 hover:-translate-y-1 hover:border-espresso/30 hover:shadow-lg hover:shadow-espresso/5">
+          <article class="group rounded-2xl border border-hairline bg-ivory p-6 sm:p-7 transition-all duration-300 hover:-translate-y-1 hover:border-espresso/30 hover:shadow-lg hover:shadow-espresso/5">
             <div class="flex items-center justify-between text-[11px] font-semibold tracking-[0.18em] text-caramel uppercase">
               <span>Non Coffee</span>
               <span class="text-espresso-muted/50">04</span>
@@ -573,7 +578,7 @@
           </article>
 
           <!-- 5. Butter Croissant -->
-          <article class="group rounded-2xl border border-hairline bg-ivory p-7 transition-all duration-300 hover:-translate-y-1 hover:border-espresso/30 hover:shadow-lg hover:shadow-espresso/5">
+          <article class="group rounded-2xl border border-hairline bg-ivory p-6 sm:p-7 transition-all duration-300 hover:-translate-y-1 hover:border-espresso/30 hover:shadow-lg hover:shadow-espresso/5">
             <div class="flex items-center justify-between text-[11px] font-semibold tracking-[0.18em] text-caramel uppercase">
               <span>Pastries</span>
               <span class="text-espresso-muted/50">05</span>
@@ -587,7 +592,7 @@
           </article>
 
           <!-- 6. Almond Croissant -->
-          <article class="group rounded-2xl border border-hairline bg-ivory p-7 transition-all duration-300 hover:-translate-y-1 hover:border-espresso/30 hover:shadow-lg hover:shadow-espresso/5">
+          <article class="group rounded-2xl border border-hairline bg-ivory p-6 sm:p-7 transition-all duration-300 hover:-translate-y-1 hover:border-espresso/30 hover:shadow-lg hover:shadow-espresso/5">
             <div class="flex items-center justify-between text-[11px] font-semibold tracking-[0.18em] text-caramel uppercase">
               <span>Pastries</span>
               <span class="text-espresso-muted/50">06</span>
@@ -617,7 +622,7 @@
     <!-- =========================================================
          6. "ATMOSPHERE & RITUAL" 3-COLUMN MINIMALIST CARD STRIP
     ========================================================== -->
-    <section class="reveal-section mx-auto max-w-6xl px-5 py-24 md:px-8 md:py-28">
+    <section class="reveal-section mx-auto max-w-6xl px-5 py-16 sm:py-24 md:px-8 md:py-28">
       <div class="mb-12">
         <p class="text-[11px] font-semibold tracking-[0.24em] text-caramel uppercase">Atmosphere & Ritual</p>
         <h2 class="mt-3 font-serif text-4xl font-normal tracking-tight text-espresso sm:text-5xl">
@@ -658,8 +663,8 @@
        7. DARK MATTE ESPRESSO FOOTER (#231814)
   ========================================================== -->
   <footer id="visit" class="bg-espresso-dark text-ivory">
-    <div class="mx-auto max-w-6xl px-5 py-20 md:px-8 md:py-24">
-      <div class="grid gap-12 border-b border-ivory/15 pb-16 md:grid-cols-3">
+    <div class="mx-auto max-w-6xl px-5 py-14 sm:py-20 md:px-8 md:py-24">
+      <div class="grid gap-10 border-b border-ivory/15 pb-12 sm:gap-12 sm:pb-16 md:grid-cols-3">
 
         <!-- Column 1: Brand -->
         <div>
@@ -995,8 +1000,12 @@
     let viewportW = window.innerWidth;
     let viewportH = window.innerHeight;
 
+    let lastCanvasSize = '';
     function resizeCanvas() {
       const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const sizeKey = `${heroStage.clientWidth}x${heroStage.clientHeight}@${dpr}`;
+      if (sizeKey === lastCanvasSize) { updateScrollTarget(); return; }
+      lastCanvasSize = sizeKey;
       // Measure the sticky stage itself so the canvas always matches what's on screen
       viewportW = heroStage.clientWidth || window.innerWidth;
       viewportH = heroStage.clientHeight || window.innerHeight;
@@ -1331,55 +1340,58 @@
       return -1;
     }
 
-    async function bakeVideoToFrames(srcUrl, displayName = 'video') {
+    // Wait for a media event (or an error / timeout)
+    function waitForMedia(video, okEvent, timeoutMs) {
+      return new Promise((resolve) => {
+        const finish = (ok) => {
+          clearTimeout(timer);
+          video.removeEventListener(okEvent, onOk);
+          video.removeEventListener('error', onErr);
+          resolve(ok);
+        };
+        const onOk = () => finish(true);
+        const onErr = () => finish(false);
+        const timer = setTimeout(() => finish(false), timeoutMs);
+        video.addEventListener(okEvent, onOk);
+        video.addEventListener('error', onErr);
+      });
+    }
+
+    async function bakeVideoToFrames(srcUrl, { allowPlayback = true } = {}) {
       const bakeId = ++activeBakeId;
-      disposeFrames();
+      const isCurrent = () => bakeId === activeBakeId;
 
       decoderVideo.pause();
-      decoderVideo.src = srcUrl;
-      decoderVideo.load();
+      decoderVideo.muted = true;
+      // The <video> tag already started downloading video_1.mp4 while the page was
+      // parsing — only reload if we're switching to a different source.
+      if (decoderVideo.getAttribute('src') !== srcUrl) {
+        decoderVideo.src = srcUrl;
+        decoderVideo.load();
+      }
 
-      // Wait for metadata
-      const loaded = await new Promise((resolve) => {
-        const onMeta = () => {
-          cleanup();
-          resolve(true);
-        };
-        const onErr = () => {
-          cleanup();
-          resolve(false);
-        };
-        const cleanup = () => {
-          decoderVideo.removeEventListener('loadedmetadata', onMeta);
-          decoderVideo.removeEventListener('error', onErr);
-        };
-        decoderVideo.addEventListener('loadedmetadata', onMeta, { once: true });
-        decoderVideo.addEventListener('error', onErr, { once: true });
-      });
-
-      if (!loaded || bakeId !== activeBakeId) return false;
+      if (decoderVideo.readyState < 1) {
+        const ok = await waitForMedia(decoderVideo, 'loadedmetadata', 20000);
+        if (!ok || !isCurrent()) return false;
+      }
 
       const duration = decoderVideo.duration;
       const vidW = decoderVideo.videoWidth;
       const vidH = decoderVideo.videoHeight;
       if (!duration || !isFinite(duration) || !vidW || !vidH) return false;
 
-      // Make sure the first frame is decoded before we start copying frames
       if (decoderVideo.readyState < 2) {
-        await new Promise((resolve) => {
-          const t = setTimeout(resolve, 3000);
-          decoderVideo.addEventListener('loadeddata', () => { clearTimeout(t); resolve(); }, { once: true });
-        });
-        if (bakeId !== activeBakeId) return false;
+        await waitForMedia(decoderVideo, 'loadeddata', 8000);
+        if (!isCurrent()) return false;
       }
 
       videoDuration = duration;
 
-      // Adaptive Frame Count & Resolution (Desktop vs Mobile)
+      // Adaptive frame count & resolution (phones get fewer, smaller frames)
       const isMobile = window.innerWidth < 768;
-      const maxFrames = isMobile ? 95 : 150;
-      const maxCaptureW = isMobile ? 640 : 1024;
-      const totalFrames = Math.min(maxFrames, Math.max(60, Math.round(duration * 18)));
+      const maxFrames = isMobile ? 96 : 150;
+      const maxCaptureW = isMobile ? 720 : 1024;
+      const totalFrames = Math.min(maxFrames, Math.max(48, Math.round(duration * 18)));
 
       const scale = Math.min(1, maxCaptureW / vidW);
       const capW = Math.max(2, Math.round(vidW * scale));
@@ -1390,89 +1402,130 @@
       offscreen.height = capH;
       const offCtx = offscreen.getContext('2d', { alpha: false });
 
-      showBakePill('Loading video… 0%', 0, true);
-
       const maxTime = Math.max(0.01, duration - 0.04);
-      const order = buildBakeOrder(totalFrames);
       const pending = new Array(totalFrames).fill(null);
       let baked = 0;
-      let failed = 0;
+      let lastPillUpdate = 0;
 
-      for (let k = 0; k < order.length; k++) {
-        if (bakeId !== activeBakeId) return false;
-
-        const i = order[k];
-        const t = totalFrames > 1 ? (i / (totalFrames - 1)) * maxTime : 0;
-        const ready = await seekVideoSafe(decoderVideo, t);
-
-        if (bakeId !== activeBakeId) return false;
-
-        if (!ready) {
-          failed++;
-          // If the very first frames can't be decoded the codec isn't supported (e.g. iPhone HEVC .mov)
-          if (k === 0) {
-            showBakePill("This video's format can't be decoded here — export it as H.264 MP4", 0, false);
-            hideBakePill(5000);
-            return false;
-          }
-          continue;
-        }
-
+      // Copy whatever frame the decoder is showing right now into slot i
+      const captureInto = (i) => {
         offCtx.drawImage(decoderVideo, 0, 0, capW, capH);
-        const bitmap = await createImageBitmap(offscreen);
-        if (bakeId !== activeBakeId) { bitmap.close(); return false; }
+        // createImageBitmap snapshots the canvas synchronously, so the next
+        // capture can safely reuse it while this one finishes.
+        return createImageBitmap(offscreen).then((bmp) => {
+          if (!isCurrent() || pending[i]) { bmp.close(); return; }
+          if (baked === 0) { disposeFrames(); frames = pending; }
+          pending[i] = bmp;
+          baked++;
+          lastDrawnFrameIndex = -1;
+          renderCurrentVisual(smoothProgress, true);
+          const now = performance.now();
+          if (now - lastPillUpdate > 120) {
+            lastPillUpdate = now;
+            const pct = Math.round((baked / totalFrames) * 100);
+            showBakePill(`Loading video… ${pct}%`, pct, true);
+          }
+        });
+      };
 
-        // Switch the renderer over to the new (partially filled) frame set on the first frame
-        if (baked === 0) frames = pending;
-        frames[i] = bitmap;
-        baked++;
+      showBakePill('Loading video…', 0, true);
 
-        // Repaint right away so newly baked frames appear while you scroll
-        lastDrawnFrameIndex = -1;
-        renderCurrentVisual(smoothProgress, true);
+      // ---------------------------------------------------------------
+      // FAST PATH: play the video through (muted, sped up) and grab frames
+      // as they're decoded. Sequential decoding is many times faster than
+      // seeking frame-by-frame, and it starts while the file is still
+      // downloading — so the first frame appears almost instantly.
+      // ---------------------------------------------------------------
+      const canPlayCapture = allowPlayback && 'requestVideoFrameCallback' in HTMLVideoElement.prototype;
+      if (canPlayCapture) {
+        const captures = [];
+        await new Promise((resolve) => {
+          let finished = false;
+          let stallTimer = null;
+          const finish = () => {
+            if (finished) return;
+            finished = true;
+            clearTimeout(stallTimer);
+            decoderVideo.removeEventListener('ended', finish);
+            decoderVideo.pause();
+            resolve();
+          };
+          // Give up on this path if no frame shows up for a while (e.g. iOS Low Power Mode)
+          const armStall = (ms) => {
+            clearTimeout(stallTimer);
+            stallTimer = setTimeout(finish, ms);
+          };
+          const onFrame = (_now, meta) => {
+            if (finished) return;
+            if (!isCurrent()) return finish();
+            const i = Math.round(clamp(meta.mediaTime / maxTime, 0, 1) * (totalFrames - 1));
+            if (!pending[i]) captures.push(captureInto(i));
+            armStall(10000); // waiting on a slow network is fine
+            decoderVideo.requestVideoFrameCallback(onFrame);
+          };
+          decoderVideo.addEventListener('ended', finish);
+          decoderVideo.currentTime = 0;
+          decoderVideo.playbackRate = 2; // 2× keeps up on phones without dropping many frames
+          decoderVideo.requestVideoFrameCallback(onFrame);
+          armStall(4000);
+          const playing = decoderVideo.play();
+          if (playing && playing.catch) playing.catch(finish);
+        });
+        await Promise.all(captures);
+        if (!isCurrent()) return false;
+      }
 
-        // Update progress bar & yield every 3 frames so the UI stays fluid
-        if (k % 3 === 0 || k === order.length - 1) {
-          const pct = Math.round(((k + 1) / order.length) * 100);
-          showBakePill(`Loading video… ${pct}%`, pct, true);
-          await sleep(0);
+      // ---------------------------------------------------------------
+      // FILL-IN PATH: seek to any frames playback skipped (or all of them if
+      // playback capture isn't available). Gaps of a frame or two are
+      // already hidden by frame blending, so only fill real holes.
+      // ---------------------------------------------------------------
+      const missing = buildBakeOrder(totalFrames).filter((i) => !pending[i]);
+      const needsFill = baked === 0 || missing.length > totalFrames * 0.4;
+      if (needsFill) {
+        for (let k = 0; k < missing.length; k++) {
+          if (!isCurrent()) return false;
+          const i = missing[k];
+          const t = totalFrames > 1 ? (i / (totalFrames - 1)) * maxTime : 0;
+          const ready = await seekVideoSafe(decoderVideo, t);
+          if (!isCurrent()) return false;
+          if (!ready) {
+            if (baked === 0 && k === 0) {
+              showBakePill("This video's format can't be decoded here — export it as H.264 MP4", 0, false);
+              hideBakePill(5000);
+              return false;
+            }
+            continue;
+          }
+          // Seeking silently does nothing on servers without range requests
+          if (Math.abs(decoderVideo.currentTime - t) > 0.25) return 'needs-blob';
+          await captureInto(i);
+          if (k % 3 === 0) await sleep(0);
         }
       }
 
-      if (bakeId !== activeBakeId) return false;
-
-      // Final crisp redraw at current scroll position & 2-second confirmation
+      if (!isCurrent()) return false;
       lastDrawnFrameIndex = -1;
       renderCurrentVisual(smoothProgress, true);
       hideBakePill(300);
       return baked > 0;
     }
 
-    // Download the whole video into memory first. A Blob URL is ALWAYS seekable,
-    // even on servers that don't support HTTP range requests (python http.server,
-    // some hosts/CDNs). Without this, seeking silently fails and every cached
-    // frame is the first frame.
-    async function resolveVideoUrl(path) {
-      try {
-        const res = await fetch(path);
-        if (!res.ok) return null; // file doesn't exist
-        const blob = await res.blob();
-        if (currentObjectUrl) URL.revokeObjectURL(currentObjectUrl);
-        currentObjectUrl = URL.createObjectURL(blob);
-        return currentObjectUrl;
-      } catch (_) {
-        return path; // e.g. opened via file:// — let the <video> load it directly
-      }
-    }
-
     // Auto-load the hero video (keep video_1.mp4 next to index.html)
     async function tryAutoLoadDefaultVideos() {
-      const candidates = ['./video_1.mp4'];
-      for (const path of candidates) {
-        const url = await resolveVideoUrl(path);
-        if (!url) continue;
-        if (await bakeVideoToFrames(url, path)) return;
-      }
+      const path = './video_1.mp4';
+      const result = await bakeVideoToFrames(path);
+      if (result !== 'needs-blob') return;
+
+      // Rare fallback: the server can't seek inside videos, so download the
+      // whole file once and decode it from memory (a Blob URL is always seekable).
+      try {
+        const res = await fetch(path);
+        if (!res.ok) return;
+        if (currentObjectUrl) URL.revokeObjectURL(currentObjectUrl);
+        currentObjectUrl = URL.createObjectURL(await res.blob());
+        await bakeVideoToFrames(currentObjectUrl, { allowPlayback: false });
+      } catch (_) { /* keep whatever frames we have */ }
     }
 
     // =========================================================
@@ -1590,7 +1643,8 @@
 
     // Time-based easing: same feel on 60Hz, 120Hz and slower devices.
     // Higher = more "live" / tighter to the scrollbar, lower = floatier glide.
-    const SCRUB_RESPONSIVENESS = 11;
+    const isTouchDevice = window.matchMedia('(pointer: coarse)').matches;
+    const SCRUB_RESPONSIVENESS = isTouchDevice ? 16 : 11;
     let lastTickTime = 0;
 
     function tick(now) {
